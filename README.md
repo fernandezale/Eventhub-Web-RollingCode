@@ -1,78 +1,96 @@
-# React + TypeScript + Vite
+# EventHub Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend de **EventHub**, una plataforma de venta de tickets para eventos.
+Construido con React, TypeScript, Vite y Tailwind CSS.
 
-Currently, two official plugins are available:
+> Estado: proyecto en desarrollo. Actualmente incluye el esqueleto de la
+> aplicación (router, layout y una página de verificación de estilos), sin
+> funcionalidad de negocio implementada todavía.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **React 19** + **TypeScript**
+- **Vite 8** como bundler y dev server (HMR)
+- **React Router 8** para el enrutado del lado del cliente
+- **Tailwind CSS 4** (integrado con `@tailwindcss/vite`)
+- **ESLint 10** (flat config) + `typescript-eslint`
+- **React Compiler** habilitado vía `babel-plugin-react-compiler`
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Requisitos
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+- Node.js 20.19+ (o 22.12+)
+- [pnpm](https://pnpm.io/) 9 o superior
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+corepack enable
+corepack prepare pnpm@latest --activate
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Instalación
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+pnpm install
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Scripts
+
+| Comando        | Descripción                                                                       |
+| -------------- | --------------------------------------------------------------------------------- |
+| `pnpm dev`     | Inicia el servidor de desarrollo con HMR (por defecto en `http://localhost:5173`) |
+| `pnpm build`   | Verifica tipos con `tsc -b` y genera el build de producción en `dist/`            |
+| `pnpm preview` | Sirve localmente el build de producción                                           |
+| `pnpm lint`    | Ejecuta ESLint sobre todo el proyecto                                             |
+
+### Inicio rápido
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Estructura del proyecto
 
 ```
+.
+├── index.html                 # Entry HTML (monta #root)
+├── public/                    # Assets estáticos servidos tal cual
+├── src/
+│   ├── main.tsx               # createRoot + BrowserRouter
+│   ├── App.tsx                # Raíz de la aplicación
+│   ├── App.css                # Hoja global con Tailwind
+│   ├── routes/
+│   │   └── AppRouter.tsx      # Definición de rutas
+│   ├── components/
+│   │   └── Layout.tsx         # Layout con <Outlet/> (navbar/footer pendientes)
+│   ├── pages/
+│   │   └── Home.tsx           # Página principal (placeholder)
+│   └── assets/                # Imágenes y SVGs importados por el bundler
+├── vite.config.ts             # React + Tailwind + React Compiler
+├── tsconfig*.json             # Configuración de TypeScript
+└── eslint.config.js
+```
+
+## Enrutado
+
+`main.tsx` envuelve la app en `BrowserRouter` y `AppRouter.tsx` declara las
+rutas. La ruta `/` renderiza `Layout`, que a su vez dibuja sus hijos mediante
+`<Outlet />`:
+
+```tsx
+<Routes>
+  <Route path="/" element={<Layout />}>
+    <Route index element={<Home />} />
+    {/* nuevas rutas acá */}
+  </Route>
+</Routes>
+```
+
+Para agregar una página: creá el componente en `src/pages/` y sumá un
+`<Route>` dentro de `AppRouter.tsx`.
+
+## Estilos
+
+```css
+@import "tailwindcss";
+```
+
