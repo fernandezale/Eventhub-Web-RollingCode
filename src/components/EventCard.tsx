@@ -1,5 +1,5 @@
 import React from 'react';
-import { EventItem } from '../types/Event';
+import { EventItem } from '../types/event';
 
 interface EventCardProps {
   event: EventItem;
@@ -8,7 +8,7 @@ interface EventCardProps {
 export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) => {
   return (
     <article className="group relative w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-blue sm:w-[340px]">
-        
+
       {/* Imagen Flyer */}
       <div className="relative aspect-square w-full overflow-hidden bg-bg-elevated">
         <img
