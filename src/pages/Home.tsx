@@ -3,7 +3,7 @@ import React from 'react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { EventsCarousel } from '../components/EventCarrusel';
-import { EventItem } from '../types/Event';
+import { EventItem } from '../types/event';
 
 const UPCOMING_EVENTS: EventItem[] = [
   {
@@ -28,7 +28,7 @@ const UPCOMING_EVENTS: EventItem[] = [
     image:
       'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80',
   },
-  
+
   {
     id: '3',
     month: 'ENE',
