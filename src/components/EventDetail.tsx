@@ -63,7 +63,7 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
         <img
           src={event.imageUrl}
           alt={event.title}
-          className="aspect-video w-full rounded-xl bg-bg-elevated object-cover md:aspect-[4/3]"
+          className="aspect-video w-full rounded-xl bg-bg-elevated object-cover md:aspect-4/3"
         />
 
         <div className="min-w-0 space-y-3 md:pr-10">
