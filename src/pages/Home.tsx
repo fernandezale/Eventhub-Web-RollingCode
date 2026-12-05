@@ -80,7 +80,6 @@ const SCENE_PARTNERS = [
 export const HomePage: React.FC = () => {
   const handleSelectEvent = (event: EventItem) => {
     console.log('Evento seleccionado:', event);
-    // Acá podés navegar a /eventos/:id o abrir un modal de compra
   };
 
   return (
@@ -173,13 +172,13 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* CARRUSEL DE EVENTOS IMPORTADO */}
+        {/* CARRUSEL*/}
         <EventsCarousel
           events={UPCOMING_EVENTS}
           onSelectEvent={handleSelectEvent}
         />
 
-        {/* ASÍ FUNCIONA */}
+        {/* COMO COMPRAR Y USAR ENTRADA*/}
         <section
           id="como-funciona"
           className="border-y border-border-subtle bg-bg-surface/60 py-20"
