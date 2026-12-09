@@ -3,7 +3,7 @@ import type { SubmitEvent } from "react"
 
 export type VerificationCredentials = {
     email: string
-    code: number
+    code: string
 }
 
 export type VerificationProps = {
@@ -27,14 +27,14 @@ const VerificationCode = ({ onClose, onSubmit, onLogin }: VerificationProps) => 
     const data = new FormData(e.currentTarget)
     onSubmit?.({
       email: String(data.get("email") ?? ""),
-      code: Number(data.get("code") ?? ""),
+      code: String(data.get("code") ?? ""),
     })
   }
 
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="register-title"
+      aria-labelledby="verification-title"
       onClose={onClose}
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close()
