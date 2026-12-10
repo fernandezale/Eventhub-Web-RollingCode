@@ -1,18 +1,16 @@
 
 import React from 'react';
-import { Navbar } from '../components/Navbar';
-import { Footer } from '../components/Footer';
-import { EventsCarousel } from '../components/EventsCarousel'; 
-import { Event } from '../types/event';
+import { Layout } from '../components/Layout';
+import { EventsCarousel } from '../components/EventCarousel'; 
+import type { Event } from '../types/event';
 
 const UPCOMING_EVENTS: Event[] = [
   {
     id: '1',
-    month: 'ABR',
-    day: '02',
+    category: 'Musica & Recitales'
     title: 'ULTRA BUENOS AIRES 2027 — DÍA 1 & 2',
     artist: 'ULTRA WORLDWIDE',
-    venue: 'Acceso Punta Carrasco',
+    price: '$31000',
     city: 'BUENOS AIRES',
     imageUrl:
       'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80',
@@ -20,22 +18,20 @@ const UPCOMING_EVENTS: Event[] = [
   },
   {
     id: '2',
-    month: 'DIC',
-    day: '05',
+    category: 'Musica & Recitales',
     title: 'SUNRISE OPEN AIR EPISODE 7',
     artist: 'PAUL VAN DYK & FERRY CORSTEN',
-    venue: 'Oasis Punta Carrasco',
+    price: '20000',
     city: 'CABA',
     imageUrl:
       'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80',
   },
   {
     id: '3',
-    month: 'ENE',
-    day: '02',
+    category: 'Musica & Recitales'
     title: 'SOLOMUN — MUTE CLUB DE MAR',
     artist: 'SOLOMUN',
-    venue: 'Mute, Club de Mar',
+    price: '15000',
     city: 'MAR DEL PLATA',
     imageUrl:
       'https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?auto=format&fit=crop&w=800&q=80',
@@ -43,22 +39,20 @@ const UPCOMING_EVENTS: Event[] = [
   },
   {
     id: '4',
-    month: 'DIC',
-    day: '31',
+    category: 'Gastronomia & Ferias',
     title: 'SOLOMUN MENDOZA NYE',
     artist: 'SOLOMUN',
-    venue: 'Teatro Griego Frank Romero Day',
+    price: '18000',
     city: 'MENDOZA',
     imageUrl:
       'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80',
   },
   {
     id: '5',
-    month: 'ENE',
-    day: '16',
+    category:'Musica & Recitales',
     title: 'ARGY & MORTEN — SUMMER EDITION',
     artist: 'ARGY & MORTEN',
-    venue: 'Mute, Club de Mar',
+    price:'32000',
     city: 'MAR DEL PLATA',
     imageUrl:
       'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80',
@@ -87,7 +81,7 @@ export const HomePage: React.FC = () => {
     <div className="min-h-screen bg-bg-base text-text-primary selection:bg-mint-neon selection:text-bg-base">
       <Navbar />
 
-      <main>
+      <div>
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-border-subtle pt-14 pb-20 lg:pt-24 lg:pb-28">
           <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-violet-deep/30 blur-[130px]" />
@@ -131,9 +125,8 @@ export const HomePage: React.FC = () => {
             {/* Evento principal */}
             <div className="lg:col-span-5">
               <div className="relative mx-auto max-w-sm rounded-3xl border border-border-subtle bg-bg-surface p-6 shadow-2xl">
-                {mainEvent.tag && (
+                {mainEvent && (
                   <span className="absolute -top-3 left-6 rounded-full bg-mint-neon px-3 py-1 text-[10px] font-black tracking-widest text-bg-base uppercase">
-                    {mainEvent.tag}
                   </span>
                 )}
 
@@ -146,7 +139,7 @@ export const HomePage: React.FC = () => {
                       {mainEvent.title}
                     </h3>
                     <p className="truncate text-xs text-text-muted">
-                      {mainEvent.day} {mainEvent.month} · {mainEvent.venue}
+                      {mainEvent.artist} {mainEvent.title} · {mainEvent.category}
                     </p>
                   </div>
                   <span className="ml-3 shrink-0 rounded-lg border border-violet-mid/50 bg-violet-deep/40 px-2.5 py-1 text-xs font-bold text-mint-soft">
@@ -173,7 +166,7 @@ export const HomePage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-text-muted">
-                  <span>{mainEvent.city}</span>
+                  <span>{mainEvent.artist}</span>
                   <span className="font-semibold text-mint-neon">● QR Activo</span>
                 </div>
               </div>
@@ -293,7 +286,7 @@ export const HomePage: React.FC = () => {
 
 
         <SponsorsCarousel sponsors={SPONSORS} />
-      </main>
+      </div>
 
       <Footer />
     </div>
