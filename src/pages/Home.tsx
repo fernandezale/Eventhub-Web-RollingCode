@@ -68,7 +68,9 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary selection:bg-mint-neon selection:text-bg-base">
-      <Navbar />
+      
+      <navbar/>
+  
 
       <div>
         {/* Hero */}
@@ -274,8 +276,11 @@ export const HomePage: React.FC = () => {
         </section>
                
       </div>
-              <div><SponsorsCarousel sponsors={SPONSORS} /></div>
-      <Footer />
+              <div>
+                <SponsorsCarousel sponsors={SPONSORS} />
+                </div>
+
+    <footer/>
     </div>
   );
 };
