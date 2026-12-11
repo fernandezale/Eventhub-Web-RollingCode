@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+@theme {
+  /* Escala principal: violeta a turquesa / menta */
+  --color-violet-deep: #7400b8;
+  --color-violet-mid: #6930c3;
+  --color-iris-soft: #5e60ce;
+  --color-indigo-blue: #5390d9;
+  --color-sky-cerulean: #4ea8de;
+  --color-cyan-bright: #48bfe3;
+  --color-aqua-light: #56cfe1;
+  --color-teal-mint: #64dfdf;
+  --color-mint-soft: #72efdd;
+  --color-mint-neon: #80ffdb;
+
+  /* Superficies oscuras y textos para modo oscuro */
+  --color-bg-base: #0b0711;
+  --color-bg-surface: #140d1f;
+  --color-bg-elevated: #1e1330;
+  --color-text-primary: #f5f3ff;
+  --color-text-muted: #b8b0cc;
+  --color-border-subtle: #2e2046;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
+  }
+}
