@@ -11,10 +11,6 @@ const SPONSORS = [
   { name: 'SPOTIFY', category: 'Música' },
 ];
 
-<div>
-     <SponsorsCarousel sponsors={SPONSORS} />
-</div>
-
 const SponsorsCarousel: React.FC<SponsorsCarouselProps> = ({ sponsors }) => {
   const loop = [...sponsors, ...sponsors];
 
