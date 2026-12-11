@@ -1,18 +1,12 @@
+import type { FC } from "react"
+import type { Sponsor } from "../types/event"
 
+interface SponsorsCarouselProps {
+  sponsors: Sponsor[]
+}
 
-const SPONSORS = [
-  { name: 'SMIRNOFF', category: 'Bebidas' },
-  { name: 'RED BULL', category: 'Energizantes' },
-  { name: 'JÄGERMEISTER', category: 'Bebidas' },
-  { name: 'HEINEKEN', category: 'Cerveza' },
-  { name: 'MOVISTAR ARENA', category: 'Venue' },
-  { name: 'PUNTA CARRASCO', category: 'Venue' },
-  { name: 'MUTE CLUB DE MAR', category: 'Venue' },
-  { name: 'SPOTIFY', category: 'Música' },
-];
-
-const SponsorsCarousel: React.FC<SponsorsCarouselProps> = ({ sponsors }) => {
-  const loop = [...sponsors, ...sponsors];
+const SponsorsCarousel: FC<SponsorsCarouselProps> = ({ sponsors }) => {
+  const loop = [...sponsors, ...sponsors]
 
   return (
     <section className="border-t border-border-subtle bg-bg-base py-16">
@@ -46,5 +40,7 @@ const SponsorsCarousel: React.FC<SponsorsCarouselProps> = ({ sponsors }) => {
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
+
+export default SponsorsCarousel

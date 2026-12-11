@@ -1,6 +1,8 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { Event } from '../types/event';
+import React, { useEffect, useRef } from 'react';
+import type { Event } from "../types/event"
 import EventCard from './EventCard';
+
+const SPEED = 0.6;
 
 interface EventsCarouselProps {
   events: Event[];
@@ -17,34 +19,33 @@ export const EventsCarousel: React.FC<EventsCarouselProps> = ({
 }) => {
   const carouselRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
+  const pausedRef = useRef(false);
 
   const loopEvents = [...events, ...events];
-  const SPEED = 0.6;
 
-  const animate = useCallback(() => {
+  useEffect(() => {
     const el = carouselRef.current;
     if (!el) return;
 
-    if (!isPaused) {
-      el.scrollLeft += SPEED;
-      const half = el.scrollWidth / 2;
-      if (el.scrollLeft >= half) {
-        el.scrollLeft -= half;
+    const step = () => {
+      if (!pausedRef.current) {
+        el.scrollLeft += SPEED;
+        const half = el.scrollWidth / 2;
+        if (el.scrollLeft >= half) {
+          el.scrollLeft -= half;
+        }
       }
-    }
-    rafRef.current = requestAnimationFrame(animate);
-  }, [isPaused]);
-
-  useEffect(() => {
-    rafRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(step);
     };
-  }, [animate]);
+
+    rafRef.current = requestAnimationFrame(step);
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handleSelect = (event: Event) => {
-    setIsPaused(true);
+    pausedRef.current = true;
     onSelectEvent?.(event);
   };
 
@@ -63,7 +64,7 @@ export const EventsCarousel: React.FC<EventsCarouselProps> = ({
             <div className="hidden gap-2 sm:flex">
               <button
                 onClick={() => {
-                  setIsPaused(true);
+                  pausedRef.current = true;
                   carouselRef.current?.scrollBy({ left: -360, behavior: 'smooth' });
                 }}
                 aria-label="Anterior"
@@ -73,7 +74,7 @@ export const EventsCarousel: React.FC<EventsCarouselProps> = ({
               </button>
               <button
                 onClick={() => {
-                  setIsPaused(true);
+                  pausedRef.current = true;
                   carouselRef.current?.scrollBy({ left: 360, behavior: 'smooth' });
                 }}
                 aria-label="Siguiente"
@@ -94,14 +95,18 @@ export const EventsCarousel: React.FC<EventsCarouselProps> = ({
         <div
           ref={carouselRef}
           className="no-scrollbar flex gap-6 overflow-x-hidden select-none"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
+          onMouseEnter={() => {
+            pausedRef.current = true;
+          }}
+          onMouseLeave={() => {
+            pausedRef.current = false;
+          }}
         >
           {loopEvents.map((event, index) => (
             <div
               key={`${event.id}-${index}`}
               // Ancho fijo
-              className="w-[260px] shrink-0 sm:w-[280px] lg:w-[300px]"
+              className="w-65 shrink-0 sm:w-70 lg:w-75"
             >
               <EventCard event={event} onClick={handleSelect} />
             </div>

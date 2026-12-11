@@ -26,3 +26,8 @@ export interface Event {
     status: EventStatus;
     imageUrl: string;
 }
+
+export interface Sponsor {
+  name: string
+  category: string
+}
