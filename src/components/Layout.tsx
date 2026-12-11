@@ -2,12 +2,18 @@ import { Outlet } from "react-router"
 
 const Layout = () => {
   return (
-    <div>
+    <div className="flex min-h-screen flex-col">
       {/* Navbar o Header*/}
-      <main>
+      <header>
+        {/* Navbar */}
+      </header>
+      <main className="flex-1">
         <Outlet />
       </main>
       {/* Footer */}
+      <footer>
+        {/* Footer */}
+      </footer>
     </div>
   )
 }
