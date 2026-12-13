@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Link, NavLink } from "react-router"
 import type { NavLinkRenderProps } from "react-router"
-import Login from "./Login"
 
 export type ViewerRole = "visitor" | "client" | "organizer"
 
@@ -65,18 +64,9 @@ const mobileLinkClass = ({ isActive }: NavLinkRenderProps) =>
 
 const Navbar = ({ role = "visitor" }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isLoginOpen, setIsLoginOpen] = useState(false)
   const navItems = [...PUBLIC_ITEMS, ...ROLE_ITEMS[role]]
   const roleAction = ROLE_ACTIONS[role]
   const canLogin = role === "visitor"
-
-  const handleOpenLogin = () => {
-    /*
-     * No cerramos el menú móvil al abrir el diálogo: así el foco puede
-     * volver al botón "Ingresar" cuando el modal se cierre.
-     */
-    setIsLoginOpen(true)
-  }
 
   return (
     <>
@@ -141,14 +131,9 @@ const Navbar = ({ role = "visitor" }: NavbarProps) => {
             )}
 
             {canLogin && (
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={handleOpenLogin}
-                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
-              >
+              <span className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white">
                 Ingresar
-              </button>
+              </span>
             )}
           </div>
 
@@ -229,24 +214,15 @@ const Navbar = ({ role = "visitor" }: NavbarProps) => {
 
               {canLogin && (
                 <li className="mt-1 border-t border-[#49425b]/60 pt-3">
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={handleOpenLogin}
-                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
-                  >
+                  <span className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white">
                     Ingresar
-                  </button>
+                  </span>
                 </li>
               )}
             </ul>
           </nav>
         </div>
       </header>
-
-      {canLogin && isLoginOpen && (
-        <Login onClose={() => setIsLoginOpen(false)} />
-      )}
     </>
   )
 }
