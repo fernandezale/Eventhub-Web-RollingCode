@@ -9,7 +9,7 @@ const FEATURED_EVENTS = placeholderEvents.slice(0, 6);
 
 const HomePage: FC = () => {
   const handleSelectEvent = (event: Event) => {
-    // TODO: navegar a /eventos/:id cuando exista la ruta de detalle.
+    // TODO: navegar a la grilla de eventos cuando exista la ruta.
     console.log('Evento seleccionado:', event);
   };
 
@@ -25,7 +25,7 @@ const HomePage: FC = () => {
         <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <div className="lg:col-span-7">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-surface px-3.5 py-1.5 text-xs font-semibold tracking-wider text-aqua-light uppercase">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-mint-neon" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-mint-neon motion-reduce:animate-none" />
               Ticketing &amp; Community
             </div>
 
