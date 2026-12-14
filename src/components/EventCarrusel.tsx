@@ -105,14 +105,7 @@ export const EventsCarousel: React.FC<EventsCarouselProps> = ({
               </button>
             </div>
 
-            <button
-              type="button"
-              disabled
-              title="La grilla de eventos está en proceso"
-              className="cursor-not-allowed rounded-full border border-border-subtle bg-bg-surface px-5 py-2.5 text-sm font-semibold text-mint-neon opacity-50"
-            >
-              Ver todos
-            </button>
+           
           </div>
         </div>
 
