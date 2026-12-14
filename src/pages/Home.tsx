@@ -5,6 +5,7 @@ import SponsorsCarousel from '../components/SponsorsCarousel';
 import { SPONSORS } from '../data/sponsors';
 import type { Event } from '../types/event';
 import EventDetail from '../components/EventDetail';
+import  EventsGrid  from '../components/EventsGrid';
 
 const FEATURED_EVENTS = placeholderEvents.slice(0, 6);
 
@@ -114,10 +115,15 @@ const HomePage: FC = () => {
         events={FEATURED_EVENTS}
         onSelectEvent={handleSelectEvent}
       />
-      
       {selectedEvent && (
         <EventDetail event={selectedEvent} onClose={() => setSelectedEvent(null)} />
       )}
+
+
+<section>
+       <EventsGrid />
+</section>
+      
 
       <section
         id="como-funciona"
