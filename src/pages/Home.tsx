@@ -120,9 +120,9 @@ const HomePage: FC = () => {
       )}
 
 
-<section>
-       <EventsGrid />
-</section>
+      <section>
+       <EventsGrid onSelectEvent={handleSelectEvent} />
+      </section>
       
 
       <section

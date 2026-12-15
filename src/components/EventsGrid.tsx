@@ -7,12 +7,12 @@ import type { Event } from "../types/event"
 
 
 type EventListProps = {
-  onEventClick?: (event: Event) => void
+  onSelectEvent?: (event: Event) => void
 }
 
 const ALL = "Todos"
 
-const EventList = ({ onEventClick }: EventListProps) => {
+const EventList = ({ onSelectEvent }: EventListProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string>(ALL)
 
   /*extraigo categorias*/
@@ -60,7 +60,7 @@ const EventList = ({ onEventClick }: EventListProps) => {
             <EventCard
               key={event.id}
               event={event}
-              onClick={onEventClick}
+              onClick={onSelectEvent}
             />
           ))}
         </div>
