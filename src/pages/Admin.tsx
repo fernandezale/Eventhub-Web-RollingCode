@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react';
+import { use, useEffect, useRef, useState, type FC } from 'react';
 import { placeholderEvents } from '../data/PlaceholderEvents';
 import type { Event } from '../types/event';
 import { formatEventDate } from '../utils/eventFormatters';
@@ -19,6 +19,28 @@ const Admin: FC = () => {
       };
     })
   );
+
+  // Estado para controlar la apertura del modal de creacion de evento
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isModalOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isModalOpen && dialog.open) {
+      dialog.close();
+    } 
+  }, [isModalOpen]);
+
+  const handleDialogOpen = () => {
+    setIsModalOpen(true);
+  }
+  const handleDialogClose = () => {
+    setIsModalOpen(false);
+  }
 
 // =========================================================================
 // TODO: CONEXION AL BACKEND - GET (Obtener eventos del organizador)
@@ -66,7 +88,7 @@ const Admin: FC = () => {
 
           <button
             type="button"
-            onClick={() => {}}
+            onClick={handleDialogOpen}
             className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-mint-neon px-6 py-3 text-sm font-bold text-bg-base shadow-lg shadow-mint-neon/25 transition-transform hover:scale-105 hover:bg-mint-soft"
           >
             <span className="text-lg leading-none">+</span>
@@ -195,6 +217,37 @@ const Admin: FC = () => {
           </table>
         </div>
       </div>
+      {/* Modal para crear un nuevo evento */}
+      <dialog ref={dialogRef} onClose={handleDialogClose} className="m-auto w-full max-w-xl rounded-3xl border border-border-subtle bg-bg-surface p-0 text-text-primary shadow-2xl backdrop:bg-bg-base/80 backdrop:backdrop-blur-xs">
+              <div className="p-6 sm:p-8">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-mint-neon uppercase">
+                  Nuevo Evento
+                </span>
+                <h2 className="mt-1 text-2xl font-black text-text-primary">
+                  Crear Nuevo Evento
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={handleDialogClose}
+                aria-label="Cerrar modal"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-bg-elevated text-text-muted transition-colors hover:border-cyan-bright hover:text-text-primary"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="py-8 text-sm text-text-muted">
+              formulario
+            </div>
+
+            <div className="flex justify-end gap-3 border-t border-border-subtle pt-4">
+              
+            </div>
+          </div>
+      </dialog>
     </div>
   );
 };
