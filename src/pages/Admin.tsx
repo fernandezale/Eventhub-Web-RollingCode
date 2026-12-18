@@ -98,17 +98,18 @@ const Admin: FC = () => {
   const handleDialogClose = () => {
     setIsModalOpen(false);
     setEditingId(null);
-    reset(initialFormData);
+    reset(initialFormData, { keepFieldsRef: true });
   };
 
   const handleEdit = (event: AdminEvent) => {
     setEditingId(event.id);
-    reset({
+    const vals = {
       ...event,
       location: { ...event.location },
       startDate: toDateTimeLocal(event.startDate),
       endDate: toDateTimeLocal(event.endDate),
-    });
+    };
+    reset(vals, { keepFieldsRef: true });
     setIsModalOpen(true);
   };
 
