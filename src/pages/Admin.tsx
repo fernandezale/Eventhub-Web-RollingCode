@@ -11,17 +11,13 @@ interface EventFormValues {
   description: string;
   category: Event['category'];
   artist: string;
-  location: {
-    name: string;
-    address: string;
-    city: string;
-  };
+  location: string;
   date: string;
   price: number;
   capacity: number;
   availableTickets: number;
   status: Event['status'];
-  imageUrl: string;
+  image: string;
 }
 
 const initialFormData: EventFormValues = {
@@ -30,17 +26,13 @@ const initialFormData: EventFormValues = {
   description: '',
   category: 'Otros',
   artist: '',
-  location: {
-    name: '',
-    address: '',
-    city: '',
-  },
+  location: '',
   date: '',
   price: 0,
   capacity: 0,
   availableTickets: 0,
   status: 'disponible',
-  imageUrl: '',
+  image: '',
 };
 
 const toDateTimeLocal = (date: Date) => {
@@ -92,8 +84,8 @@ const Admin: FC = () => {
     setEditingId(event.id);
     const vals = {
       ...event,
-      location: { ...event.location },
       date: toDateTimeLocal(new Date(event.date)),
+      image: event.image ?? '',
     };
     reset(vals, { keepFieldsRef: true });
     setIsModalOpen(true);
@@ -140,17 +132,13 @@ const Admin: FC = () => {
       description: data.description.trim(),
       category: data.category,
       artist: data.artist.trim(),
-      location: {
-        name: data.location.name.trim(),
-        address: data.location.address.trim(),
-        city: data.location.city.trim(),
-      },
+      location: data.location.trim(),
       date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
       price: numericPrice,
       capacity: numericCapacity,
       availableTickets: numericAvailableTickets,
       status: numericAvailableTickets === 0 ? 'agotado' : 'disponible',
-      imageUrl: data.imageUrl.trim(),
+      image: data.image.trim() || undefined,
     };
 
     if (editingId) {
@@ -226,9 +214,9 @@ const Admin: FC = () => {
                     >
                       {/* Foto */}
                       <td className="p-4 text-center">
-                        {item.imageUrl && (
+                        {item.image && (
                           <img
-                            src={item.imageUrl}
+                            src={item.image}
                             alt={item.title}
                             className="mx-auto h-14 w-24 rounded-xl border border-border-subtle object-cover"
                           />
@@ -245,7 +233,7 @@ const Admin: FC = () => {
                             {formatEventDate(item.date)}
                           </span>
                           <span>·</span>
-                          <span>{item.location.city}</span>
+                          <span>{item.location}</span>
                         </div>
                       </td>
 
@@ -409,70 +397,24 @@ const Admin: FC = () => {
                 )}
               </div>
 
-              {/* Lugar */}
+              {/* Ubicación */}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Lugar (Venue)
+                  Ubicación
                 </label>
                 <input
                   type="text"
-                  placeholder="Ej. Anfiteatro Municipal"
-                  {...register('location.name', { required: 'El lugar es obligatorio' })}
+                  placeholder="Ej. Anfiteatro Municipal, Av. Costanera 1200, Rosario"
+                  {...register('location', { required: 'La ubicación es obligatoria' })}
                   className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.location?.name
+                    errors.location
                       ? 'border-red-500'
                       : 'border-border-subtle focus:border-cyan-bright'
                   }`}
                 />
-                {errors.location?.name && (
+                {errors.location && (
                   <span className="mt-1 block text-xs text-red-400">
-                    {errors.location.name.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Dirección */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Dirección
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. Av. Costanera 1200"
-                  {...register('location.address', {
-                    required: 'La dirección es obligatoria',
-                  })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.location?.address
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.location?.address && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.location.address.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Ciudad */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Ciudad
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. Córdoba"
-                  {...register('location.city', { required: 'La ciudad es obligatoria' })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.location?.city
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.location?.city && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.location.city.message}
+                    {errors.location.message}
                   </span>
                 )}
               </div>
@@ -585,27 +527,30 @@ const Admin: FC = () => {
             {/* URL Imagen */}
             <div>
               <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                URL de la Imagen
+                URL de la Imagen (opcional)
               </label>
               <input
                 type="text"
                 placeholder="https://picsum.photos/seed/eventhub-001/800/450"
-                {...register('imageUrl', {
-                  required: 'La URL de la imagen es obligatoria',
-                  pattern: {
-                    value: /^(https?:\/\/)/,
-                    message: 'Ingrese una URL válida (http:// o https://)',
+                {...register('image', {
+                  validate: (value) => {
+                    const trimmed = value.trim()
+                    if (!trimmed) return true
+                    return (
+                      /^(https?:\/\/)/.test(trimmed) ||
+                      'Ingrese una URL válida (http:// o https://)'
+                    )
                   },
                 })}
                 className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                  errors.imageUrl
+                  errors.image
                     ? 'border-red-500'
                     : 'border-border-subtle focus:border-cyan-bright'
                 }`}
               />
-              {errors.imageUrl && (
+              {errors.image && (
                 <span className="mt-1 block text-xs text-red-400">
-                  {errors.imageUrl.message}
+                  {errors.image.message}
                 </span>
               )}
             </div>

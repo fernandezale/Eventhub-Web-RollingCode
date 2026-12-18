@@ -61,11 +61,17 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
           </svg>
         </button>
 
-        <img
-          src={event.imageUrl}
-          alt={event.title}
-          className="aspect-video w-full rounded-xl bg-bg-elevated object-cover md:aspect-4/3"
-        />
+        {event.image ? (
+          <img
+            src={event.image}
+            alt={event.title}
+            className="aspect-video w-full rounded-xl bg-bg-elevated object-cover md:aspect-4/3"
+          />
+        ) : (
+          <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-xs text-text-muted md:aspect-4/3">
+            Sin imagen
+          </div>
+        )}
 
         <div className="min-w-0 space-y-3 md:pr-10">
           <div className="flex flex-wrap items-center gap-2">
@@ -92,10 +98,7 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-text-muted">Ubicación</dt>
-              <dd>{event.location.name}</dd>
-              <dd className="text-text-muted">
-                {event.location.address}, {event.location.city}
-              </dd>
+              <dd>{event.location}</dd>
             </div>
           </dl>
 

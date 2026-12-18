@@ -103,7 +103,7 @@ const HomePage: FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-text-muted sm:text-xs">
-                <span>{mainEvent.location.name}</span>
+                <span>{mainEvent.location}</span>
                 <span className="font-semibold text-mint-neon">● QR Activo</span>
               </div>
             </div>
