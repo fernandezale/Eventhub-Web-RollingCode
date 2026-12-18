@@ -26,7 +26,7 @@ const EventCard = ({ event, onClick }: EventCardProps) => {
         <h3 className="truncate text-xs font-semibold text-text-primary sm:text-sm">
           {event.title}
         </h3>
-        <p className="mt-0.5 truncate text-xs text-text-muted">{event.artist}</p>
+        <p className="mt-0.5 truncate text-xs text-text-muted">{event.location}</p>
       </div>
     </button>
   )

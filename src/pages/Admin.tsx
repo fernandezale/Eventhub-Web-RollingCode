@@ -2,36 +2,32 @@ import { useEffect, useRef, useState, type FC } from 'react';
 import { useForm } from 'react-hook-form';
 import { placeholderEvents } from '../data/PlaceholderEvents';
 import type { Event } from '../types/event';
-import { formatEventDate } from '../utils/eventFormatters';
+import { formatEventDate, getEventStatus } from '../utils/eventFormatters';
 
 // Tipo específico para los valores del formulario (fechas como string por datetime-local)
 interface EventFormValues {
-  id: string;
+  _id: string;
   title: string;
   description: string;
-  category: Event['category'];
-  artist: string;
+  category: string;
   location: string;
   date: string;
   price: number;
   capacity: number;
   availableTickets: number;
-  status: Event['status'];
   image: string;
 }
 
 const initialFormData: EventFormValues = {
-  id: '',
+  _id: '',
   title: '',
   description: '',
   category: 'Otros',
-  artist: '',
   location: '',
   date: '',
   price: 0,
   capacity: 0,
   availableTickets: 0,
-  status: 'disponible',
   image: '',
 };
 
@@ -81,9 +77,11 @@ const Admin: FC = () => {
   };
 
   const handleEdit = (event: Event) => {
-    setEditingId(event.id);
+    setEditingId(event._id);
     const vals = {
       ...event,
+      description: event.description ?? '',
+      category: event.category ?? 'Otros',
       date: toDateTimeLocal(new Date(event.date)),
       image: event.image ?? '',
     };
@@ -107,12 +105,12 @@ const Admin: FC = () => {
   const handleDelete = (id: string) => {
     // TODO: CONEXION AL BACKEND - DELETE /api/events/${id}
     if (!window.confirm('¿Seguro que querés eliminar este evento?')) return;
-    setEvents((prev) => prev.filter((item) => item.id !== id));
+    setEvents((prev) => prev.filter((item) => item._id !== id));
   };
 
   // cálculo del porcentaje de ocupación
   const calculateOccupancy = (event: Event): number => {
-    if (event.status === 'agotado' || event.availableTickets === 0) return 100;
+    if (event.availableTickets === 0) return 100;
     if (event.capacity <= 0) return 0;
     const sold = Math.max(0, event.capacity - event.availableTickets);
     return Math.min(100, Math.round((sold / event.capacity) * 100));
@@ -127,24 +125,25 @@ const Admin: FC = () => {
     // TODO: CONEXION AL BACKEND - POST (Crear nuevo evento)
 
     const newEvent: Event = {
-      id: `evt-${crypto.randomUUID()}`,
+      _id: crypto.randomUUID(),
       title: data.title.trim(),
       description: data.description.trim(),
       category: data.category,
-      artist: data.artist.trim(),
       location: data.location.trim(),
       date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
       price: numericPrice,
       capacity: numericCapacity,
       availableTickets: numericAvailableTickets,
-      status: numericAvailableTickets === 0 ? 'agotado' : 'disponible',
+      isActive: true,
       image: data.image.trim() || undefined,
     };
 
     if (editingId) {
       setEvents((prev) =>
         prev.map((item) =>
-          item.id === editingId ? { ...newEvent, id: editingId } : item,
+          item._id === editingId
+            ? { ...newEvent, _id: editingId, isActive: item.isActive }
+            : item,
         ),
       );
     } else {
@@ -206,10 +205,11 @@ const Admin: FC = () => {
               ) : (
                 events.map((item) => {
                   const occupancy = calculateOccupancy(item);
+                  const status = getEventStatus(item);
 
                   return (
                     <tr
-                      key={item.id}
+                      key={item._id}
                       className="transition-colors hover:bg-bg-elevated/40"
                     >
                       {/* Foto */}
@@ -240,13 +240,13 @@ const Admin: FC = () => {
                       {/* Categoría */}
                       <td className="p-4 whitespace-nowrap">
                         <span className="rounded-lg border border-violet-mid/40 bg-violet-deep/25 px-2.5 py-1 text-xs font-semibold text-aqua-light">
-                          {item.category}
+                          {item.category ?? 'Otros'}
                         </span>
                       </td>
 
                       {/* Estado (disponible/agotado) */}
                       <td className="p-4 whitespace-nowrap">
-                        {item.status === 'disponible' ? (
+                        {status === 'disponible' ? (
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-mint/40 bg-teal-mint/10 px-3 py-1 text-xs font-bold text-mint-neon capitalize">
                             <span className="h-1.5 w-1.5 rounded-full bg-mint-neon" />
                             disponible
@@ -254,7 +254,7 @@ const Admin: FC = () => {
                         ) : (
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-400 capitalize">
                             <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
-                            {item.status}
+                            {status}
                           </span>
                         )}
                       </td>
@@ -293,7 +293,7 @@ const Admin: FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDelete(item.id)}
+                            onClick={() => handleDelete(item._id)}
                             className="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500/20"
                           >
                             Eliminar
@@ -373,28 +373,6 @@ const Admin: FC = () => {
                   <option value="Teatro & Stand Up">Teatro &amp; Stand Up</option>
                   <option value="Otros">Otros</option>
                 </select>
-              </div>
-
-              {/* Artista */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Artista / Protagonista
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. Los Pájaros Eléctricos"
-                  {...register('artist', { required: 'El artista es obligatorio' })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.artist
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.artist && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.artist.message}
-                  </span>
-                )}
               </div>
 
               {/* Ubicación */}

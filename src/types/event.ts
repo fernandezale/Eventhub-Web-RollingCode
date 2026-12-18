@@ -7,17 +7,16 @@ export type EventCategory =
 export type EventStatus = 'disponible' | 'agotado' | 'cancelado';
 
 export interface Event {
-    id: string;
+    _id: string;
     title: string;
     description: string;
-    category: EventCategory;
-    artist: string;
+    category: string;
     location: string;
     date: string;
     price: number;
     capacity: number;
     availableTickets: number;
-    status: EventStatus;
+    isActive: boolean;
     image?: string;
 }
 

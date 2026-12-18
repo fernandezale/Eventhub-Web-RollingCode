@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import type { Event, EventStatus } from "../types/event"
-import { formatEventDate, formatPrice, statusLabel } from "../utils/eventFormatters"
+import { formatEventDate, formatPrice, getEventStatus, statusLabel } from "../utils/eventFormatters"
 
 export type EventDetailProps = {
   event: Event
@@ -22,10 +22,11 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
 
-  const canBuy = event.status === "disponible" && event.availableTickets > 0
+  const status = getEventStatus(event)
+  const canBuy = status === "disponible"
   const buyLabel = canBuy
     ? "Comprar"
-    : event.status === "cancelado"
+    : status === "cancelado"
       ? "Evento cancelado"
       : "Agotado"
   const availabilityLabel =
@@ -75,21 +76,21 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
 
         <div className="min-w-0 space-y-3 md:pr-10">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs font-medium text-text-muted">
-              {event.category}
-            </span>
+            {event.category && (
+              <span className="rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs font-medium text-text-muted">
+                {event.category}
+              </span>
+            )}
             <span
-              className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusStyles[event.status]}`}
+              className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusStyles[status]}`}
             >
-              {statusLabel(event.status)}
+              {statusLabel(status)}
             </span>
           </div>
 
           <h2 id="event-detail-title" className="text-xl font-bold leading-snug sm:text-2xl">
             {event.title}
           </h2>
-
-          <p className="text-sm font-medium text-aqua-light">{event.artist}</p>
 
           <dl className="space-y-2 text-sm">
             <div>
@@ -102,7 +103,9 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
             </div>
           </dl>
 
-          <p className="text-sm leading-relaxed text-text-muted">{event.description}</p>
+          {event.description && (
+            <p className="text-sm leading-relaxed text-text-muted">{event.description}</p>
+          )}
 
           <div className="flex flex-wrap items-end justify-between gap-2 border-t border-border-subtle pt-3">
             <div>

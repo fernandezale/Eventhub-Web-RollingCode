@@ -1,4 +1,4 @@
-import type { EventStatus } from "../types/event"
+import type { Event, EventStatus } from "../types/event"
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   day: "numeric",
@@ -32,3 +32,11 @@ export const formatEventDate = (date: string) => {
 export const formatPrice = (price: number) => priceFormatter.format(price)
 
 export const statusLabel = (status: EventStatus) => statusLabels[status]
+
+export const getEventStatus = (
+  event: Pick<Event, "isActive" | "availableTickets">,
+): EventStatus => {
+  if (!event.isActive) return "cancelado"
+  if (event.availableTickets <= 0) return "agotado"
+  return "disponible"
+}
