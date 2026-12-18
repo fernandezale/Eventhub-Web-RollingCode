@@ -1,12 +1,28 @@
 import { Outlet } from "react-router"
+import { useState } from "react"
 import Footer from "./Footer"
-import Navbar, { type ViewerRole } from "./Navbar"
+import Navbar from "./Navbar"
+import Login from "./Login"
+import { useAuth } from "../context/auth"
 
-type LayoutProps = {
-  role?: ViewerRole
-}
+const Layout = () => {
+  const { user, logout, login } = useAuth()
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
 
-const Layout = ({ role = "visitor" }: LayoutProps) => {
+  const navbarRole = user ? user.role : "visitor"
+
+  const handleLoginSubmit = async (credentials: {
+    email: string
+    password: string
+  }) => {
+    await login(credentials.email, credentials.password)
+    setIsLoginOpen(false)
+  }
+
+  const handleLogout = async () => {
+    await logout()
+  }
+
   return (
     <div className="flex min-h-dvh flex-col bg-slate-950 text-slate-100 antialiased">
       <a
@@ -16,7 +32,18 @@ const Layout = ({ role = "visitor" }: LayoutProps) => {
         Saltar al contenido
       </a>
 
-      <Navbar role={role} />
+      <Navbar
+        role={navbarRole}
+        onLoginClick={() => setIsLoginOpen(true)}
+        onLogoutClick={handleLogout}
+      />
+
+      {isLoginOpen && (
+        <Login
+          onClose={() => setIsLoginOpen(false)}
+          onSubmit={handleLoginSubmit}
+        />
+      )}
 
       <main
         id="contenido"
@@ -26,7 +53,7 @@ const Layout = ({ role = "visitor" }: LayoutProps) => {
         <Outlet />
       </main>
 
-      <Footer role={role} />
+      <Footer role={navbarRole} />
     </div>
   )
 }

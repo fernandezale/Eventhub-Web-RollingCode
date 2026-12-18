@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Link, NavLink } from "react-router"
 import type { NavLinkRenderProps } from "react-router"
 
-export type ViewerRole = "visitor" | "client" | "organizer"
+export type ViewerRole = "visitor" | "cliente" | "organizador" | "superAdmin"
 
 type NavItem = {
   label: string
@@ -17,6 +17,8 @@ type RoleAction = {
 
 type NavbarProps = {
   role?: ViewerRole
+  onLoginClick?: () => void
+  onLogoutClick?: () => void
 }
 
 const PUBLIC_ITEMS: NavItem[] = [{ label: "Inicio", to: "/", end: true }]
@@ -28,8 +30,9 @@ const PUBLIC_ITEMS: NavItem[] = [{ label: "Inicio", to: "/", end: true }]
  */
 const ROLE_ITEMS: Record<ViewerRole, NavItem[]> = {
   visitor: [],
-  client: [],
-  organizer: [],
+  cliente: [],
+  organizador: [],
+  superAdmin: [],
 }
 
 /*
@@ -38,8 +41,9 @@ const ROLE_ITEMS: Record<ViewerRole, NavItem[]> = {
  */
 const ROLE_ACTIONS: Record<ViewerRole, RoleAction | null> = {
   visitor: null,
-  client: null,
-  organizer: null,
+  cliente: null,
+  organizador: null,
+  superAdmin: null,
 }
 
 const desktopLinkClass = ({ isActive }: NavLinkRenderProps) =>
@@ -62,7 +66,11 @@ const mobileLinkClass = ({ isActive }: NavLinkRenderProps) =>
       : "text-[#b6ccde] hover:bg-[#92174c]/15 hover:text-white",
   ].join(" ")
 
-const Navbar = ({ role = "visitor" }: NavbarProps) => {
+const Navbar = ({
+  role = "visitor",
+  onLoginClick,
+  onLogoutClick,
+}: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const navItems = [...PUBLIC_ITEMS, ...ROLE_ITEMS[role]]
   const roleAction = ROLE_ACTIONS[role]
@@ -130,11 +138,23 @@ const Navbar = ({ role = "visitor" }: NavbarProps) => {
               </Link>
             )}
 
-            {canLogin && (
-              <span className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white">
+            {canLogin ? (
+              <button
+                type="button"
+                onClick={onLoginClick}
+                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
+              >
                 Ingresar
-              </span>
-            )}
+              </button>
+            ) : onLogoutClick ? (
+              <button
+                type="button"
+                onClick={onLogoutClick}
+                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
+              >
+                Cerrar sesión
+              </button>
+            ) : null}
           </div>
 
           <button
@@ -212,13 +232,27 @@ const Navbar = ({ role = "visitor" }: NavbarProps) => {
                 </li>
               )}
 
-              {canLogin && (
+              {canLogin ? (
                 <li className="mt-1 border-t border-[#49425b]/60 pt-3">
-                  <span className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white">
+                  <button
+                    type="button"
+                    onClick={onLoginClick}
+                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
+                  >
                     Ingresar
-                  </span>
+                  </button>
                 </li>
-              )}
+              ) : onLogoutClick ? (
+                <li className="mt-1 border-t border-[#49425b]/60 pt-3">
+                  <button
+                    type="button"
+                    onClick={onLogoutClick}
+                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
+                  >
+                    Cerrar sesión
+                  </button>
+                </li>
+              ) : null}
             </ul>
           </nav>
         </div>

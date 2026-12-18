@@ -14,7 +14,7 @@ export type AuthContextType = {
   logout: () => Promise<void>
 }
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5500'
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5300'
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
