@@ -97,6 +97,7 @@ const Admin: FC = () => {
 
   const handleDialogClose = () => {
     setIsModalOpen(false);
+    setEditingId(null);
     reset(initialFormData);
   };
 
@@ -164,7 +165,17 @@ const Admin: FC = () => {
       totalCapacity: numericStock > 0 ? numericStock : 100,
     };
 
-    setEvents((prev) => [newEvent, ...prev]);
+    if (editingId) {
+      setEvents((prev) =>
+        prev.map((item) =>
+          item.id === editingId
+            ? { ...newEvent, id: editingId, totalCapacity: item.totalCapacity }
+            : item,
+        ),
+      );
+    } else {
+      setEvents((prev) => [newEvent, ...prev]);
+    }
     handleDialogClose();
   };
 
@@ -642,7 +653,7 @@ const Admin: FC = () => {
                 type="submit"
                 className="cursor-pointer rounded-xl bg-mint-neon px-6 py-2.5 text-sm font-bold text-bg-base shadow-lg shadow-mint-neon/20 transition-colors hover:bg-mint-soft"
               >
-                Crear Evento
+                {editingId ? 'Guardar Cambios' : 'Crear Evento'}
               </button>
             </div>
           </form>
