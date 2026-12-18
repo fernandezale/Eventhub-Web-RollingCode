@@ -1,16 +1,20 @@
-import type { FC } from 'react';
+import { useState, type FC } from 'react';
 import { placeholderEvents } from '../data/PlaceholderEvents';
 import { EventsCarousel } from '../components/EventCarrusel';
 import SponsorsCarousel from '../components/SponsorsCarousel';
 import { SPONSORS } from '../data/sponsors';
 import type { Event } from '../types/event';
+import EventDetail from '../components/EventDetail';
+import  EventsGrid  from '../components/EventsGrid';
 
 const FEATURED_EVENTS = placeholderEvents.slice(0, 6);
 
 const HomePage: FC = () => {
+
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+  
   const handleSelectEvent = (event: Event) => {
-    // TODO: navegar a la grilla de eventos cuando exista la ruta.
-    console.log('Evento seleccionado:', event);
+    setSelectedEvent(event);
   };
 
   const mainEvent = FEATURED_EVENTS[0];
@@ -111,6 +115,15 @@ const HomePage: FC = () => {
         events={FEATURED_EVENTS}
         onSelectEvent={handleSelectEvent}
       />
+      {selectedEvent && (
+        <EventDetail event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+      )}
+
+
+      <section>
+       <EventsGrid onSelectEvent={handleSelectEvent} />
+      </section>
+      
 
       <section
         id="como-funciona"
