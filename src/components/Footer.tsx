@@ -18,8 +18,9 @@ const EXPLORE_LINKS: FooterLink[] = [{ label: "Inicio", to: "/" }]
  */
 const ACCOUNT_LINKS: Record<ViewerRole, FooterLink[]> = {
   visitor: [],
-  client: [],
-  organizer: [],
+  cliente: [],
+  organizador: [{ label: "Administrar eventos", to: "/admin" }],
+  superAdmin: [{ label: "Administrar eventos", to: "/admin" }],
 }
 
 type SocialNetwork = {
