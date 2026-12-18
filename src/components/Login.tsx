@@ -8,7 +8,7 @@ export type LoginCredentials = {
 
 export type LoginProps = {
   onClose: () => void
-  onSubmit?: (credentials: LoginCredentials) => void
+  onSubmit?: (credentials: LoginCredentials) => void | Promise<void>
   onRegister?: () => void
 }
 
@@ -16,6 +16,8 @@ const Login = ({ onClose, onSubmit, onRegister }: LoginProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -23,13 +25,22 @@ const Login = ({ onClose, onSubmit, onRegister }: LoginProps) => {
     emailRef.current?.focus()
   }, [])
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isSubmitting) return
     const data = new FormData(e.currentTarget)
-    onSubmit?.({
-      email: String(data.get("email") ?? ""),
-      password: String(data.get("password") ?? ""),
-    })
+    setError("")
+    setIsSubmitting(true)
+    try {
+      await onSubmit?.({
+        email: String(data.get("email") ?? ""),
+        password: String(data.get("password") ?? ""),
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al iniciar sesión")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -128,11 +139,18 @@ const Login = ({ onClose, onSubmit, onRegister }: LoginProps) => {
             </div>
           </div>
 
+          {error && (
+            <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full rounded-xl bg-violet-deep py-3 font-semibold text-text-primary transition-colors hover:bg-violet-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40"
+            disabled={isSubmitting}
+            className="w-full rounded-xl bg-violet-deep py-3 font-semibold text-text-primary transition-colors hover:bg-violet-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40 disabled:opacity-60"
           >
-            Ingresar
+            {isSubmitting ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
 
