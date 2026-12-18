@@ -47,6 +47,11 @@ const initialFormData: EventFormValues = {
   imageUrl: '',
 };
 
+const toDateTimeLocal = (date: Date) => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+};
+
 const Admin: FC = () => {
   const [events, setEvents] = useState<AdminEvent[]>(() =>
     placeholderEvents.map((evt) => {
@@ -61,6 +66,7 @@ const Admin: FC = () => {
 
   // Estado para controlar la apertura del modal de creación de evento
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -85,12 +91,24 @@ const Admin: FC = () => {
   });
 
   const handleDialogOpen = () => {
+    setEditingId(null);
     setIsModalOpen(true);
   };
 
   const handleDialogClose = () => {
     setIsModalOpen(false);
     reset(initialFormData);
+  };
+
+  const handleEdit = (event: AdminEvent) => {
+    setEditingId(event.id);
+    reset({
+      ...event,
+      location: { ...event.location },
+      startDate: toDateTimeLocal(event.startDate),
+      endDate: toDateTimeLocal(event.endDate),
+    });
+    setIsModalOpen(true);
   };
 
   // =========================================================================
@@ -283,7 +301,7 @@ const Admin: FC = () => {
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => {}}
+                            onClick={() => handleEdit(item)}
                             className="cursor-pointer rounded-lg border border-border-subtle bg-bg-elevated px-3 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:border-mint-neon hover:text-mint-neon"
                           >
                             Editar
@@ -316,10 +334,10 @@ const Admin: FC = () => {
           <div className="flex items-center justify-between border-b border-border-subtle pb-4">
             <div>
               <span className="text-xs font-bold tracking-widest text-mint-neon uppercase">
-                Nuevo Evento
+                {editingId ? 'Editar Evento' : 'Nuevo Evento'}
               </span>
               <h2 className="mt-1 text-2xl font-black text-text-primary">
-                Crear Nuevo Evento
+                {editingId ? 'Editar Evento' : 'Crear Nuevo Evento'}
               </h2>
             </div>
             <button
