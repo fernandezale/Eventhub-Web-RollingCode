@@ -67,7 +67,50 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(false)
   }
 
-  const value: AuthContextType = { user, loading, login, logout }
+  const register = async (credentials: {
+    name: string
+    email: string
+    password: string
+  }) => {
+    const res = await fetch(`${API_BASE}/api/auth/register`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: credentials.name,
+        email: credentials.email,
+        password: credentials.password,
+      }),
+    })
+
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({}))
+      throw new Error(error.message || 'Error al registrar la cuenta')
+    }
+  }
+
+  const verifyEmail = async (credentials: { email: string; code: string }) => {
+    const res = await fetch(`${API_BASE}/api/auth/verify-email`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials),
+    })
+
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({}))
+      throw new Error(error.message || 'Error al verificar el email')
+    }
+  }
+
+  const value: AuthContextType = {
+    user,
+    loading,
+    login,
+    logout,
+    register,
+    verifyEmail,
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

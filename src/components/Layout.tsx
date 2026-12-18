@@ -3,11 +3,18 @@ import { useState } from "react"
 import Footer from "./Footer"
 import Navbar from "./Navbar"
 import Login from "./Login"
+import Register from "./Register"
+import VerificationCode from "./VerificationCode"
+import type { RegisterCredentials } from "./Register"
+import type { VerificationCredentials } from "./VerificationCode"
 import { useAuth } from "../context/auth"
 
 const Layout = () => {
-  const { user, logout, login } = useAuth()
+  const { user, logout, login, register, verifyEmail } = useAuth()
   const [isLoginOpen, setIsLoginOpen] = useState(false)
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false)
+  const [isVerificationOpen, setIsVerificationOpen] = useState(false)
+  const [verificationEmail, setVerificationEmail] = useState("")
 
   const navbarRole = user ? user.role : "visitor"
 
@@ -21,6 +28,30 @@ const Layout = () => {
 
   const handleLogout = async () => {
     await logout()
+  }
+
+  const handleRegisterSubmit = async (credentials: RegisterCredentials) => {
+    await register(credentials)
+    setIsRegisterOpen(false)
+    setVerificationEmail(credentials.email)
+    setIsVerificationOpen(true)
+  }
+
+  const handleVerifySubmit = async (credentials: VerificationCredentials) => {
+    await verifyEmail(credentials)
+    setIsVerificationOpen(false)
+    setIsLoginOpen(true)
+  }
+
+  const handleGoToRegister = () => {
+    setIsLoginOpen(false)
+    setIsRegisterOpen(true)
+  }
+
+  const handleGoToLogin = () => {
+    setIsRegisterOpen(false)
+    setIsVerificationOpen(false)
+    setIsLoginOpen(true)
   }
 
   return (
@@ -42,6 +73,24 @@ const Layout = () => {
         <Login
           onClose={() => setIsLoginOpen(false)}
           onSubmit={handleLoginSubmit}
+          onRegister={handleGoToRegister}
+        />
+      )}
+
+      {isRegisterOpen && (
+        <Register
+          onClose={() => setIsRegisterOpen(false)}
+          onSubmit={handleRegisterSubmit}
+          onLogin={handleGoToLogin}
+        />
+      )}
+
+      {isVerificationOpen && (
+        <VerificationCode
+          onClose={() => setIsVerificationOpen(false)}
+          onSubmit={handleVerifySubmit}
+          onLogin={handleGoToLogin}
+          defaultEmail={verificationEmail}
         />
       )}
 

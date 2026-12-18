@@ -10,9 +10,10 @@ export type VerificationProps = {
     onClose: () => void
     onSubmit?: (credentials: VerificationCredentials) => void
     onLogin?: () => void
+    defaultEmail?: string
 }
 
-const VerificationCode = ({ onClose, onSubmit, onLogin }: VerificationProps) => {
+const VerificationCode = ({ onClose, onSubmit, onLogin, defaultEmail }: VerificationProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
 
@@ -97,6 +98,7 @@ const VerificationCode = ({ onClose, onSubmit, onLogin }: VerificationProps) => 
               required
               autoComplete="email"
               placeholder="tu@email.com"
+              defaultValue={defaultEmail ?? ''}
               className="w-full rounded-xl border border-border-subtle bg-bg-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40"
             />
           </div>

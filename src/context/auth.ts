@@ -12,6 +12,12 @@ export type AuthContextType = {
   loading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  register: (credentials: {
+    name: string
+    email: string
+    password: string
+  }) => Promise<void>
+  verifyEmail: (credentials: { email: string; code: string }) => Promise<void>
 }
 
 const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5300'
