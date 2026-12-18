@@ -22,13 +22,14 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
 
-  const canBuy = event.status === "disponible" && event.stock > 0
+  const canBuy = event.status === "disponible" && event.availableTickets > 0
   const buyLabel = canBuy
     ? "Comprar"
     : event.status === "cancelado"
       ? "Evento cancelado"
       : "Agotado"
-  const stockLabel = event.stock > 0 ? `${event.stock} entradas disponibles` : "Sin stock"
+  const availabilityLabel =
+    event.availableTickets > 0 ? `${event.availableTickets} entradas disponibles` : "Sin stock"
 
   return (
     <dialog
@@ -87,7 +88,7 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
           <dl className="space-y-2 text-sm">
             <div>
               <dt className="text-xs uppercase tracking-wide text-text-muted">Fecha</dt>
-              <dd>{formatEventDate(event.startDate, event.endDate)}</dd>
+              <dd>{formatEventDate(event.date)}</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-text-muted">Ubicación</dt>
@@ -105,7 +106,7 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
               <p className="text-xs uppercase tracking-wide text-text-muted">Entrada</p>
               <p className="text-2xl font-bold text-mint-neon">{formatPrice(event.price)}</p>
             </div>
-            <p className="text-xs text-text-muted">{stockLabel}</p>
+            <p className="text-xs text-text-muted">{availabilityLabel}</p>
           </div>
 
           <button

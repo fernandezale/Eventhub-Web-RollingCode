@@ -19,10 +19,10 @@ export interface Event {
     category: EventCategory;
     artist: string;
     location: EventLocation;
-    startDate: Date;
-    endDate: Date;
+    date: string;
     price: number;
-    stock: number;
+    capacity: number;
+    availableTickets: number;
     status: EventStatus;
     imageUrl: string;
 }

@@ -4,10 +4,6 @@ import { placeholderEvents } from '../data/PlaceholderEvents';
 import type { Event } from '../types/event';
 import { formatEventDate } from '../utils/eventFormatters';
 
-interface AdminEvent extends Event {
-  totalCapacity: number;
-}
-
 // Tipo específico para los valores del formulario (fechas como string por datetime-local)
 interface EventFormValues {
   id: string;
@@ -20,10 +16,10 @@ interface EventFormValues {
     address: string;
     city: string;
   };
-  startDate: string;
-  endDate: string;
+  date: string;
   price: number;
-  stock: number;
+  capacity: number;
+  availableTickets: number;
   status: Event['status'];
   imageUrl: string;
 }
@@ -39,10 +35,10 @@ const initialFormData: EventFormValues = {
     address: '',
     city: '',
   },
-  startDate: '',
-  endDate: '',
+  date: '',
   price: 0,
-  stock: 0,
+  capacity: 0,
+  availableTickets: 0,
   status: 'disponible',
   imageUrl: '',
 };
@@ -53,16 +49,7 @@ const toDateTimeLocal = (date: Date) => {
 };
 
 const Admin: FC = () => {
-  const [events, setEvents] = useState<AdminEvent[]>(() =>
-    placeholderEvents.map((evt) => {
-      // Simulamos una capacidad total mayor al stock actual para visualizar distintos % de ocupación
-      const simulatedCapacity = evt.stock > 0 ? evt.stock + 50 : 200;
-      return {
-        ...evt,
-        totalCapacity: simulatedCapacity,
-      };
-    })
-  );
+  const [events, setEvents] = useState<Event[]>(placeholderEvents);
 
   // Estado para controlar la apertura del modal de creación de evento
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -101,13 +88,12 @@ const Admin: FC = () => {
     reset(initialFormData, { keepFieldsRef: true });
   };
 
-  const handleEdit = (event: AdminEvent) => {
+  const handleEdit = (event: Event) => {
     setEditingId(event.id);
     const vals = {
       ...event,
       location: { ...event.location },
-      startDate: toDateTimeLocal(event.startDate),
-      endDate: toDateTimeLocal(event.endDate),
+      date: toDateTimeLocal(new Date(event.date)),
     };
     reset(vals, { keepFieldsRef: true });
     setIsModalOpen(true);
@@ -133,21 +119,22 @@ const Admin: FC = () => {
   };
 
   // cálculo del porcentaje de ocupación
-  const calculateOccupancy = (event: AdminEvent): number => {
-    if (event.status === 'agotado' || event.stock === 0) return 100;
-    if (event.totalCapacity <= 0) return 0;
-    const sold = Math.max(0, event.totalCapacity - event.stock);
-    return Math.min(100, Math.round((sold / event.totalCapacity) * 100));
+  const calculateOccupancy = (event: Event): number => {
+    if (event.status === 'agotado' || event.availableTickets === 0) return 100;
+    if (event.capacity <= 0) return 0;
+    const sold = Math.max(0, event.capacity - event.availableTickets);
+    return Math.min(100, Math.round((sold / event.capacity) * 100));
   };
 
   const onSubmit = (data: EventFormValues) => {
-    const numericStock = Number(data.stock);
+    const numericAvailableTickets = Number(data.availableTickets);
+    const numericCapacity = Number(data.capacity);
     const numericPrice = Number(data.price);
 
     // =========================================================================
     // TODO: CONEXION AL BACKEND - POST (Crear nuevo evento)
 
-    const newEvent: AdminEvent = {
+    const newEvent: Event = {
       id: `evt-${crypto.randomUUID()}`,
       title: data.title.trim(),
       description: data.description.trim(),
@@ -158,21 +145,18 @@ const Admin: FC = () => {
         address: data.location.address.trim(),
         city: data.location.city.trim(),
       },
-      startDate: data.startDate ? new Date(data.startDate) : new Date(),
-      endDate: data.endDate ? new Date(data.endDate) : new Date(),
+      date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
       price: numericPrice,
-      stock: numericStock,
-      status: numericStock === 0 ? 'agotado' : 'disponible',
+      capacity: numericCapacity,
+      availableTickets: numericAvailableTickets,
+      status: numericAvailableTickets === 0 ? 'agotado' : 'disponible',
       imageUrl: data.imageUrl.trim(),
-      totalCapacity: numericStock > 0 ? numericStock : 100,
     };
 
     if (editingId) {
       setEvents((prev) =>
         prev.map((item) =>
-          item.id === editingId
-            ? { ...newEvent, id: editingId, totalCapacity: item.totalCapacity }
-            : item,
+          item.id === editingId ? { ...newEvent, id: editingId } : item,
         ),
       );
     } else {
@@ -258,7 +242,7 @@ const Admin: FC = () => {
                         </div>
                         <div className="mt-1 flex items-center gap-2 text-xs text-text-muted">
                           <span className="text-cyan-bright">
-                            {formatEventDate(item.startDate, item.endDate)}
+                            {formatEventDate(item.date)}
                           </span>
                           <span>·</span>
                           <span>{item.location.city}</span>
@@ -293,7 +277,7 @@ const Admin: FC = () => {
                           <div className="mb-1 flex justify-between text-xs font-semibold">
                             <span className="text-text-primary">{occupancy}%</span>
                             <span className="text-text-muted">
-                              ({item.stock} disp.)
+                              ({item.availableTickets} disp.)
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-bg-base">
@@ -493,48 +477,25 @@ const Admin: FC = () => {
                 )}
               </div>
 
-              {/* Fecha Inicio */}
+              {/* Fecha del Evento */}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Fecha y Hora de Inicio
+                  Fecha y Hora del Evento
                 </label>
                 <input
                   type="datetime-local"
-                  {...register('startDate', {
-                    required: 'La fecha de inicio es obligatoria',
+                  {...register('date', {
+                    required: 'La fecha del evento es obligatoria',
                   })}
                   className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary focus:outline-none ${
-                    errors.startDate
+                    errors.date
                       ? 'border-red-500'
                       : 'border-border-subtle focus:border-cyan-bright'
                   }`}
                 />
-                {errors.startDate && (
+                {errors.date && (
                   <span className="mt-1 block text-xs text-red-400">
-                    {errors.startDate.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Fecha Fin */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Fecha y Hora de Cierre
-                </label>
-                <input
-                  type="datetime-local"
-                  {...register('endDate', {
-                    required: 'La fecha de cierre es obligatoria',
-                  })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary focus:outline-none ${
-                    errors.endDate
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.endDate && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.endDate.message}
+                    {errors.date.message}
                   </span>
                 )}
               </div>
@@ -564,27 +525,58 @@ const Admin: FC = () => {
                 )}
               </div>
 
-              {/* Stock */}
+              {/* Capacidad Total */}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Entradas Disponibles (Stock)
+                  Capacidad Total
                 </label>
                 <input
                   type="number"
-                  placeholder="Ej. 200"
-                  {...register('stock', {
-                    required: 'El stock es obligatorio',
-                    min: { value: 0, message: 'El stock no puede ser negativo' },
+                  placeholder="Ej. 250"
+                  {...register('capacity', {
+                    required: 'La capacidad es obligatoria',
+                    min: { value: 1, message: 'La capacidad debe ser mayor a 0' },
                   })}
                   className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.stock
+                    errors.capacity
                       ? 'border-red-500'
                       : 'border-border-subtle focus:border-cyan-bright'
                   }`}
                 />
-                {errors.stock && (
+                {errors.capacity && (
                   <span className="mt-1 block text-xs text-red-400">
-                    {errors.stock.message}
+                    {errors.capacity.message}
+                  </span>
+                )}
+              </div>
+
+              {/* Entradas Disponibles */}
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
+                  Entradas Disponibles
+                </label>
+                <input
+                  type="number"
+                  placeholder="Ej. 200"
+                  {...register('availableTickets', {
+                    required: 'Las entradas disponibles son obligatorias',
+                    min: {
+                      value: 0,
+                      message: 'Las entradas disponibles no pueden ser negativas',
+                    },
+                    validate: (value, formValues) =>
+                      Number(value) <= Number(formValues.capacity) ||
+                      'Las entradas disponibles no pueden superar la capacidad',
+                  })}
+                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
+                    errors.availableTickets
+                      ? 'border-red-500'
+                      : 'border-border-subtle focus:border-cyan-bright'
+                  }`}
+                />
+                {errors.availableTickets && (
+                  <span className="mt-1 block text-xs text-red-400">
+                    {errors.availableTickets.message}
                   </span>
                 )}
               </div>
