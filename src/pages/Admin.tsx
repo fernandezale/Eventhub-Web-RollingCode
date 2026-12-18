@@ -127,6 +127,7 @@ const Admin: FC = () => {
   // eliminar evento
   const handleDelete = (id: string) => {
     // TODO: CONEXION AL BACKEND - DELETE /api/events/${id}
+    if (!window.confirm('¿Seguro que querés eliminar este evento?')) return;
     setEvents((prev) => prev.filter((item) => item.id !== id));
   };
 
