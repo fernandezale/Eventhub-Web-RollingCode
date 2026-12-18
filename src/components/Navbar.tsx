@@ -42,8 +42,8 @@ const ROLE_ITEMS: Record<ViewerRole, NavItem[]> = {
 const ROLE_ACTIONS: Record<ViewerRole, RoleAction | null> = {
   visitor: null,
   cliente: null,
-  organizador: null,
-  superAdmin: null,
+  organizador: { label: "Administrar eventos", to: "/admin" },
+  superAdmin: { label: "Administrar eventos", to: "/admin" },
 }
 
 const desktopLinkClass = ({ isActive }: NavLinkRenderProps) =>
