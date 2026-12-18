@@ -1,0 +1,151 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.error-page {
+  min-height: 100vh;
+  background: #10091b;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.error-header {
+  width: 100%;
+  padding: 28px 7%;
+}
+
+.error-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #49d8d0;
+  color: #10091b;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.error-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px 80px;
+}
+
+.error-number {
+  font-size: clamp(120px, 22vw, 220px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -12px;
+  color: #a020f0;
+  text-shadow: 0 0 45px #a020f055;
+}
+
+.error-decoration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.decoration-line {
+  width: 55px;
+  height: 2px;
+  background: #49d8d0;
+}
+
+.decoration-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #49d8d0;
+}
+
+.error-content h1 {
+  font-size: clamp(25px, 4vw, 38px);
+  margin: 0 0 16px;
+}
+
+.error-content p {
+  max-width: 520px;
+  color: #b9afc5;
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 0 0 32px;
+}
+
+.error-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 28px;
+  border-radius: 8px;
+  background: #49d8d0;
+  color: #10091b;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.error-button:hover {
+  background: #a020f0;
+  color: #ffffff;
+  transform: translateY(-3px);
+}
+
+.error-button span {
+  font-size: 20px;
+}
+
+.error-message {
+  margin-top: 55px;
+  color: #766b83;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+  .error-header {
+    padding: 22px 6%;
+  }
+
+  .error-logo {
+    font-size: 20px;
+  }
+
+  .error-content {
+    padding: 30px 20px 60px;
+  }
+
+  .error-content h1 {
+    font-size: 25px;
+  }
+
+  .error-content p {
+    font-size: 14px;
+  }
+
+  .error-message {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
