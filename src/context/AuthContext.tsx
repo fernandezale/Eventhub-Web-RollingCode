@@ -1,0 +1,73 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { AuthContext, API_BASE, type AuthContextType, type User } from './auth'
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+  const mounted = useRef(true)
+
+  const fetchUser = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/me`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      })
+
+      if (res.ok) {
+        const data = await res.json()
+        if (mounted.current && data.user) setUser(data.user)
+      } else {
+        if (mounted.current) setUser(null)
+      }
+    } catch {
+      if (mounted.current) setUser(null)
+    } finally {
+      if (mounted.current) setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    mounted.current = true
+
+    const handleLoad = async () => {
+      await fetchUser()
+    }
+
+    handleLoad()
+
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  const login = async (email: string, password: string) => {
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    })
+
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({}))
+      throw new Error(error.message || 'Error al iniciar sesión')
+    }
+
+    // Refrescar sesión para obtener el usuario y su rol
+    await fetchUser()
+  }
+
+  const logout = async () => {
+    await fetch(`${API_BASE}/api/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+    setUser(null)
+    setLoading(false)
+  }
+
+  const value: AuthContextType = { user, loading, login, logout }
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}

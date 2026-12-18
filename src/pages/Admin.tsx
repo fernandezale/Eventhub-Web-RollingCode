@@ -28,11 +28,6 @@ interface EventFormValues {
   imageUrl: string;
 }
 
-const toDateTimeLocal = (date: Date): string => {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-};
-
 const initialFormData: EventFormValues = {
   id: '',
   title: '',
@@ -132,7 +127,7 @@ const Admin: FC = () => {
     // TODO: CONEXION AL BACKEND - POST (Crear nuevo evento)
 
     const newEvent: AdminEvent = {
-      id: `evt-${Date.now()}`,
+      id: `evt-${crypto.randomUUID()}`,
       title: data.title.trim(),
       description: data.description.trim(),
       category: data.category,
