@@ -2,49 +2,33 @@ import { useEffect, useRef, useState, type FC } from 'react';
 import { useForm } from 'react-hook-form';
 import { placeholderEvents } from '../data/PlaceholderEvents';
 import type { Event } from '../types/event';
-import { formatEventDate } from '../utils/eventFormatters';
-
-interface AdminEvent extends Event {
-  totalCapacity: number;
-}
+import { formatEventDate, getEventStatus } from '../utils/eventFormatters';
 
 // Tipo específico para los valores del formulario (fechas como string por datetime-local)
 interface EventFormValues {
-  id: string;
+  _id: string;
   title: string;
   description: string;
-  category: Event['category'];
-  artist: string;
-  location: {
-    name: string;
-    address: string;
-    city: string;
-  };
-  startDate: string;
-  endDate: string;
+  category: string;
+  location: string;
+  date: string;
   price: number;
-  stock: number;
-  status: Event['status'];
-  imageUrl: string;
+  capacity: number;
+  availableTickets: number;
+  image: string;
 }
 
 const initialFormData: EventFormValues = {
-  id: '',
+  _id: '',
   title: '',
   description: '',
   category: 'Otros',
-  artist: '',
-  location: {
-    name: '',
-    address: '',
-    city: '',
-  },
-  startDate: '',
-  endDate: '',
+  location: '',
+  date: '',
   price: 0,
-  stock: 0,
-  status: 'disponible',
-  imageUrl: '',
+  capacity: 0,
+  availableTickets: 0,
+  image: '',
 };
 
 const toDateTimeLocal = (date: Date) => {
@@ -53,16 +37,7 @@ const toDateTimeLocal = (date: Date) => {
 };
 
 const Admin: FC = () => {
-  const [events, setEvents] = useState<AdminEvent[]>(() =>
-    placeholderEvents.map((evt) => {
-      // Simulamos una capacidad total mayor al stock actual para visualizar distintos % de ocupación
-      const simulatedCapacity = evt.stock > 0 ? evt.stock + 50 : 200;
-      return {
-        ...evt,
-        totalCapacity: simulatedCapacity,
-      };
-    })
-  );
+  const [events, setEvents] = useState<Event[]>(placeholderEvents);
 
   // Estado para controlar la apertura del modal de creación de evento
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -101,13 +76,14 @@ const Admin: FC = () => {
     reset(initialFormData, { keepFieldsRef: true });
   };
 
-  const handleEdit = (event: AdminEvent) => {
-    setEditingId(event.id);
+  const handleEdit = (event: Event) => {
+    setEditingId(event._id);
     const vals = {
       ...event,
-      location: { ...event.location },
-      startDate: toDateTimeLocal(event.startDate),
-      endDate: toDateTimeLocal(event.endDate),
+      description: event.description ?? '',
+      category: event.category ?? 'Otros',
+      date: toDateTimeLocal(new Date(event.date)),
+      image: event.image ?? '',
     };
     reset(vals, { keepFieldsRef: true });
     setIsModalOpen(true);
@@ -129,49 +105,44 @@ const Admin: FC = () => {
   const handleDelete = (id: string) => {
     // TODO: CONEXION AL BACKEND - DELETE /api/events/${id}
     if (!window.confirm('¿Seguro que querés eliminar este evento?')) return;
-    setEvents((prev) => prev.filter((item) => item.id !== id));
+    setEvents((prev) => prev.filter((item) => item._id !== id));
   };
 
   // cálculo del porcentaje de ocupación
-  const calculateOccupancy = (event: AdminEvent): number => {
-    if (event.status === 'agotado' || event.stock === 0) return 100;
-    if (event.totalCapacity <= 0) return 0;
-    const sold = Math.max(0, event.totalCapacity - event.stock);
-    return Math.min(100, Math.round((sold / event.totalCapacity) * 100));
+  const calculateOccupancy = (event: Event): number => {
+    if (event.availableTickets === 0) return 100;
+    if (event.capacity <= 0) return 0;
+    const sold = Math.max(0, event.capacity - event.availableTickets);
+    return Math.min(100, Math.round((sold / event.capacity) * 100));
   };
 
   const onSubmit = (data: EventFormValues) => {
-    const numericStock = Number(data.stock);
+    const numericAvailableTickets = Number(data.availableTickets);
+    const numericCapacity = Number(data.capacity);
     const numericPrice = Number(data.price);
 
     // =========================================================================
     // TODO: CONEXION AL BACKEND - POST (Crear nuevo evento)
 
-    const newEvent: AdminEvent = {
-      id: `evt-${crypto.randomUUID()}`,
+    const newEvent: Event = {
+      _id: crypto.randomUUID(),
       title: data.title.trim(),
       description: data.description.trim(),
       category: data.category,
-      artist: data.artist.trim(),
-      location: {
-        name: data.location.name.trim(),
-        address: data.location.address.trim(),
-        city: data.location.city.trim(),
-      },
-      startDate: data.startDate ? new Date(data.startDate) : new Date(),
-      endDate: data.endDate ? new Date(data.endDate) : new Date(),
+      location: data.location.trim(),
+      date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
       price: numericPrice,
-      stock: numericStock,
-      status: numericStock === 0 ? 'agotado' : 'disponible',
-      imageUrl: data.imageUrl.trim(),
-      totalCapacity: numericStock > 0 ? numericStock : 100,
+      capacity: numericCapacity,
+      availableTickets: numericAvailableTickets,
+      isActive: true,
+      image: data.image.trim() || undefined,
     };
 
     if (editingId) {
       setEvents((prev) =>
         prev.map((item) =>
-          item.id === editingId
-            ? { ...newEvent, id: editingId, totalCapacity: item.totalCapacity }
+          item._id === editingId
+            ? { ...newEvent, _id: editingId, isActive: item.isActive }
             : item,
         ),
       );
@@ -234,17 +205,18 @@ const Admin: FC = () => {
               ) : (
                 events.map((item) => {
                   const occupancy = calculateOccupancy(item);
+                  const status = getEventStatus(item);
 
                   return (
                     <tr
-                      key={item.id}
+                      key={item._id}
                       className="transition-colors hover:bg-bg-elevated/40"
                     >
                       {/* Foto */}
                       <td className="p-4 text-center">
-                        {item.imageUrl && (
+                        {item.image && (
                           <img
-                            src={item.imageUrl}
+                            src={item.image}
                             alt={item.title}
                             className="mx-auto h-14 w-24 rounded-xl border border-border-subtle object-cover"
                           />
@@ -258,23 +230,23 @@ const Admin: FC = () => {
                         </div>
                         <div className="mt-1 flex items-center gap-2 text-xs text-text-muted">
                           <span className="text-cyan-bright">
-                            {formatEventDate(item.startDate, item.endDate)}
+                            {formatEventDate(item.date)}
                           </span>
                           <span>·</span>
-                          <span>{item.location.city}</span>
+                          <span>{item.location}</span>
                         </div>
                       </td>
 
                       {/* Categoría */}
                       <td className="p-4 whitespace-nowrap">
                         <span className="rounded-lg border border-violet-mid/40 bg-violet-deep/25 px-2.5 py-1 text-xs font-semibold text-aqua-light">
-                          {item.category}
+                          {item.category ?? 'Otros'}
                         </span>
                       </td>
 
                       {/* Estado (disponible/agotado) */}
                       <td className="p-4 whitespace-nowrap">
-                        {item.status === 'disponible' ? (
+                        {status === 'disponible' ? (
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-mint/40 bg-teal-mint/10 px-3 py-1 text-xs font-bold text-mint-neon capitalize">
                             <span className="h-1.5 w-1.5 rounded-full bg-mint-neon" />
                             disponible
@@ -282,7 +254,7 @@ const Admin: FC = () => {
                         ) : (
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-400 capitalize">
                             <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
-                            {item.status}
+                            {status}
                           </span>
                         )}
                       </td>
@@ -293,7 +265,7 @@ const Admin: FC = () => {
                           <div className="mb-1 flex justify-between text-xs font-semibold">
                             <span className="text-text-primary">{occupancy}%</span>
                             <span className="text-text-muted">
-                              ({item.stock} disp.)
+                              ({item.availableTickets} disp.)
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-bg-base">
@@ -321,7 +293,7 @@ const Admin: FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDelete(item.id)}
+                            onClick={() => handleDelete(item._id)}
                             className="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500/20"
                           >
                             Eliminar
@@ -403,138 +375,47 @@ const Admin: FC = () => {
                 </select>
               </div>
 
-              {/* Artista */}
+              {/* Ubicación */}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Artista / Protagonista
+                  Ubicación
                 </label>
                 <input
                   type="text"
-                  placeholder="Ej. Los Pájaros Eléctricos"
-                  {...register('artist', { required: 'El artista es obligatorio' })}
+                  placeholder="Ej. Anfiteatro Municipal, Av. Costanera 1200, Rosario"
+                  {...register('location', { required: 'La ubicación es obligatoria' })}
                   className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.artist
+                    errors.location
                       ? 'border-red-500'
                       : 'border-border-subtle focus:border-cyan-bright'
                   }`}
                 />
-                {errors.artist && (
+                {errors.location && (
                   <span className="mt-1 block text-xs text-red-400">
-                    {errors.artist.message}
+                    {errors.location.message}
                   </span>
                 )}
               </div>
 
-              {/* Lugar */}
+              {/* Fecha del Evento */}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Lugar (Venue)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. Anfiteatro Municipal"
-                  {...register('location.name', { required: 'El lugar es obligatorio' })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.location?.name
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.location?.name && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.location.name.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Dirección */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Dirección
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. Av. Costanera 1200"
-                  {...register('location.address', {
-                    required: 'La dirección es obligatoria',
-                  })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.location?.address
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.location?.address && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.location.address.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Ciudad */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Ciudad
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej. Córdoba"
-                  {...register('location.city', { required: 'La ciudad es obligatoria' })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.location?.city
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.location?.city && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.location.city.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Fecha Inicio */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Fecha y Hora de Inicio
+                  Fecha y Hora del Evento
                 </label>
                 <input
                   type="datetime-local"
-                  {...register('startDate', {
-                    required: 'La fecha de inicio es obligatoria',
+                  {...register('date', {
+                    required: 'La fecha del evento es obligatoria',
                   })}
                   className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary focus:outline-none ${
-                    errors.startDate
+                    errors.date
                       ? 'border-red-500'
                       : 'border-border-subtle focus:border-cyan-bright'
                   }`}
                 />
-                {errors.startDate && (
+                {errors.date && (
                   <span className="mt-1 block text-xs text-red-400">
-                    {errors.startDate.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Fecha Fin */}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Fecha y Hora de Cierre
-                </label>
-                <input
-                  type="datetime-local"
-                  {...register('endDate', {
-                    required: 'La fecha de cierre es obligatoria',
-                  })}
-                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary focus:outline-none ${
-                    errors.endDate
-                      ? 'border-red-500'
-                      : 'border-border-subtle focus:border-cyan-bright'
-                  }`}
-                />
-                {errors.endDate && (
-                  <span className="mt-1 block text-xs text-red-400">
-                    {errors.endDate.message}
+                    {errors.date.message}
                   </span>
                 )}
               </div>
@@ -564,27 +445,58 @@ const Admin: FC = () => {
                 )}
               </div>
 
-              {/* Stock */}
+              {/* Capacidad Total */}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                  Entradas Disponibles (Stock)
+                  Capacidad Total
                 </label>
                 <input
                   type="number"
-                  placeholder="Ej. 200"
-                  {...register('stock', {
-                    required: 'El stock es obligatorio',
-                    min: { value: 0, message: 'El stock no puede ser negativo' },
+                  placeholder="Ej. 250"
+                  {...register('capacity', {
+                    required: 'La capacidad es obligatoria',
+                    min: { value: 1, message: 'La capacidad debe ser mayor a 0' },
                   })}
                   className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                    errors.stock
+                    errors.capacity
                       ? 'border-red-500'
                       : 'border-border-subtle focus:border-cyan-bright'
                   }`}
                 />
-                {errors.stock && (
+                {errors.capacity && (
                   <span className="mt-1 block text-xs text-red-400">
-                    {errors.stock.message}
+                    {errors.capacity.message}
+                  </span>
+                )}
+              </div>
+
+              {/* Entradas Disponibles */}
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
+                  Entradas Disponibles
+                </label>
+                <input
+                  type="number"
+                  placeholder="Ej. 200"
+                  {...register('availableTickets', {
+                    required: 'Las entradas disponibles son obligatorias',
+                    min: {
+                      value: 0,
+                      message: 'Las entradas disponibles no pueden ser negativas',
+                    },
+                    validate: (value, formValues) =>
+                      Number(value) <= Number(formValues.capacity) ||
+                      'Las entradas disponibles no pueden superar la capacidad',
+                  })}
+                  className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
+                    errors.availableTickets
+                      ? 'border-red-500'
+                      : 'border-border-subtle focus:border-cyan-bright'
+                  }`}
+                />
+                {errors.availableTickets && (
+                  <span className="mt-1 block text-xs text-red-400">
+                    {errors.availableTickets.message}
                   </span>
                 )}
               </div>
@@ -593,27 +505,30 @@ const Admin: FC = () => {
             {/* URL Imagen */}
             <div>
               <label className="mb-1 block text-xs font-semibold text-text-muted uppercase">
-                URL de la Imagen
+                URL de la Imagen (opcional)
               </label>
               <input
                 type="text"
                 placeholder="https://picsum.photos/seed/eventhub-001/800/450"
-                {...register('imageUrl', {
-                  required: 'La URL de la imagen es obligatoria',
-                  pattern: {
-                    value: /^(https?:\/\/)/,
-                    message: 'Ingrese una URL válida (http:// o https://)',
+                {...register('image', {
+                  validate: (value) => {
+                    const trimmed = value.trim()
+                    if (!trimmed) return true
+                    return (
+                      /^(https?:\/\/)/.test(trimmed) ||
+                      'Ingrese una URL válida (http:// o https://)'
+                    )
                   },
                 })}
                 className={`w-full rounded-xl border bg-bg-base p-2.5 text-sm text-text-primary placeholder-text-muted/50 focus:outline-none ${
-                  errors.imageUrl
+                  errors.image
                     ? 'border-red-500'
                     : 'border-border-subtle focus:border-cyan-bright'
                 }`}
               />
-              {errors.imageUrl && (
+              {errors.image && (
                 <span className="mt-1 block text-xs text-red-400">
-                  {errors.imageUrl.message}
+                  {errors.image.message}
                 </span>
               )}
             </div>

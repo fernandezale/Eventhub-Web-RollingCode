@@ -1,4 +1,4 @@
-import type { EventStatus } from "../types/event"
+import type { Event, EventStatus } from "../types/event"
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   day: "numeric",
@@ -24,23 +24,19 @@ const statusLabels: Record<EventStatus, string> = {
   cancelado: "Cancelado",
 }
 
-const isSameDay = (start: Date, end: Date) =>
-  start.getFullYear() === end.getFullYear() &&
-  start.getMonth() === end.getMonth() &&
-  start.getDate() === end.getDate()
-
-export const formatEventDate = (start: Date, end: Date) => {
-  const startDate = dateFormatter.format(start)
-  const startTime = timeFormatter.format(start)
-  const endTime = timeFormatter.format(end)
-
-  if (isSameDay(start, end)) {
-    return `${startDate} · ${startTime} a ${endTime}`
-  }
-
-  return `${startDate} ${startTime} → ${dateFormatter.format(end)} ${endTime}`
+export const formatEventDate = (date: string) => {
+  const eventDate = new Date(date)
+  return `${dateFormatter.format(eventDate)} · ${timeFormatter.format(eventDate)}`
 }
 
 export const formatPrice = (price: number) => priceFormatter.format(price)
 
 export const statusLabel = (status: EventStatus) => statusLabels[status]
+
+export const getEventStatus = (
+  event: Pick<Event, "isActive" | "availableTickets">,
+): EventStatus => {
+  if (!event.isActive) return "cancelado"
+  if (event.availableTickets <= 0) return "agotado"
+  return "disponible"
+}

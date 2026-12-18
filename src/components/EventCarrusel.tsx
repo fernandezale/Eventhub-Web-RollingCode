@@ -126,7 +126,7 @@ export const EventsCarousel: React.FC<EventsCarouselProps> = ({
         >
           {loopEvents.map((event, index) => (
             <div
-              key={`${event.id}-${index}`}
+              key={`${event._id}-${index}`}
               inert={index >= events.length}
               // Ancho fijo
               className="w-65 shrink-0 sm:w-70 lg:w-75"

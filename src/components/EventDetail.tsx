@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import type { Event, EventStatus } from "../types/event"
-import { formatEventDate, formatPrice, statusLabel } from "../utils/eventFormatters"
+import { formatEventDate, formatPrice, getEventStatus, statusLabel } from "../utils/eventFormatters"
 
 export type EventDetailProps = {
   event: Event
@@ -22,13 +22,15 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
 
-  const canBuy = event.status === "disponible" && event.stock > 0
+  const status = getEventStatus(event)
+  const canBuy = status === "disponible"
   const buyLabel = canBuy
     ? "Comprar"
-    : event.status === "cancelado"
+    : status === "cancelado"
       ? "Evento cancelado"
       : "Agotado"
-  const stockLabel = event.stock > 0 ? `${event.stock} entradas disponibles` : "Sin stock"
+  const availabilityLabel =
+    event.availableTickets > 0 ? `${event.availableTickets} entradas disponibles` : "Sin stock"
 
   return (
     <dialog
@@ -60,21 +62,29 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
           </svg>
         </button>
 
-        <img
-          src={event.imageUrl}
-          alt={event.title}
-          className="aspect-video w-full rounded-xl bg-bg-elevated object-cover md:aspect-4/3"
-        />
+        {event.image ? (
+          <img
+            src={event.image}
+            alt={event.title}
+            className="aspect-video w-full rounded-xl bg-bg-elevated object-cover md:aspect-4/3"
+          />
+        ) : (
+          <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-xs text-text-muted md:aspect-4/3">
+            Sin imagen
+          </div>
+        )}
 
         <div className="min-w-0 space-y-3 md:pr-10">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs font-medium text-text-muted">
-              {event.category}
-            </span>
+            {event.category && (
+              <span className="rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs font-medium text-text-muted">
+                {event.category}
+              </span>
+            )}
             <span
-              className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusStyles[event.status]}`}
+              className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusStyles[status]}`}
             >
-              {statusLabel(event.status)}
+              {statusLabel(status)}
             </span>
           </div>
 
@@ -82,30 +92,27 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
             {event.title}
           </h2>
 
-          <p className="text-sm font-medium text-aqua-light">{event.artist}</p>
-
           <dl className="space-y-2 text-sm">
             <div>
               <dt className="text-xs uppercase tracking-wide text-text-muted">Fecha</dt>
-              <dd>{formatEventDate(event.startDate, event.endDate)}</dd>
+              <dd>{formatEventDate(event.date)}</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-text-muted">Ubicación</dt>
-              <dd>{event.location.name}</dd>
-              <dd className="text-text-muted">
-                {event.location.address}, {event.location.city}
-              </dd>
+              <dd>{event.location}</dd>
             </div>
           </dl>
 
-          <p className="text-sm leading-relaxed text-text-muted">{event.description}</p>
+          {event.description && (
+            <p className="text-sm leading-relaxed text-text-muted">{event.description}</p>
+          )}
 
           <div className="flex flex-wrap items-end justify-between gap-2 border-t border-border-subtle pt-3">
             <div>
               <p className="text-xs uppercase tracking-wide text-text-muted">Entrada</p>
               <p className="text-2xl font-bold text-mint-neon">{formatPrice(event.price)}</p>
             </div>
-            <p className="text-xs text-text-muted">{stockLabel}</p>
+            <p className="text-xs text-text-muted">{availabilityLabel}</p>
           </div>
 
           <button

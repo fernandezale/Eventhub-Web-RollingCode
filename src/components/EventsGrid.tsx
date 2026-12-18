@@ -18,7 +18,7 @@ const EventList = ({ onSelectEvent }: EventListProps) => {
   /*extraigo categorias*/
   const categories = useMemo(() => {
     const unique = Array.from(
-      new Set(placeholderEvents.map((e) => e.category))
+      new Set(placeholderEvents.map((e) => e.category ?? "Otros"))
     )
     return [ALL, ...unique]
   }, [])
@@ -26,7 +26,9 @@ const EventList = ({ onSelectEvent }: EventListProps) => {
   /*eventos para filtrar*/
   const filteredEvents = useMemo(() => {
     if (selectedCategory === ALL) return placeholderEvents
-    return placeholderEvents.filter((e) => e.category === selectedCategory)
+    return placeholderEvents.filter(
+      (e) => (e.category ?? "Otros") === selectedCategory
+    )
   }, [selectedCategory])
 
   return (
@@ -58,7 +60,7 @@ const EventList = ({ onSelectEvent }: EventListProps) => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredEvents.map((event) => (
             <EventCard
-              key={event.id}
+              key={event._id}
               event={event}
               onClick={onSelectEvent}
             />
