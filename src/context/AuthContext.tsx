@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AuthContext, API_BASE, type AuthContextType, type User } from './auth'
 
+type ApiError = {
+  message?: string
+  errors?: Record<string, { msg?: string }>
+}
+
+const getErrorMessage = (error: unknown, fallback: string) => {
+  if (!error || typeof error !== 'object') return fallback
+  const data = error as ApiError
+  const validationError = data.errors
+    ? Object.values(data.errors).find((item) => item?.msg)?.msg
+    : undefined
+  return validationError || data.message || fallback
+}
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -51,7 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (!res.ok) {
       const error = await res.json().catch(() => ({}))
-      throw new Error(error.message || 'Error al iniciar sesión')
+      throw new Error(getErrorMessage(error, 'Error al iniciar sesión'))
     }
 
     // Refrescar sesión para obtener el usuario y su rol
@@ -85,7 +99,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (!res.ok) {
       const error = await res.json().catch(() => ({}))
-      throw new Error(error.message || 'Error al registrar la cuenta')
+      throw new Error(getErrorMessage(error, 'Error al registrar la cuenta'))
     }
   }
 
@@ -99,7 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (!res.ok) {
       const error = await res.json().catch(() => ({}))
-      throw new Error(error.message || 'Error al verificar el email')
+      throw new Error(getErrorMessage(error, 'Error al verificar el email'))
     }
   }
 
