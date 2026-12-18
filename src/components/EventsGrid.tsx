@@ -1,0 +1,76 @@
+// EventList.tsx
+import { useMemo, useState } from "react"
+import { placeholderEvents } from "../data/PlaceholderEvents"
+import EventCard from "../components/EventCard"
+import type { Event } from "../types/event"
+
+
+
+type EventListProps = {
+  onSelectEvent?: (event: Event) => void
+}
+
+const ALL = "Todos"
+
+const EventList = ({ onSelectEvent }: EventListProps) => {
+  const [selectedCategory, setSelectedCategory] = useState<string>(ALL)
+
+  /*extraigo categorias*/
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(placeholderEvents.map((e) => e.category))
+    )
+    return [ALL, ...unique]
+  }, [])
+
+  /*eventos para filtrar*/
+  const filteredEvents = useMemo(() => {
+    if (selectedCategory === ALL) return placeholderEvents
+    return placeholderEvents.filter((e) => e.category === selectedCategory)
+  }, [selectedCategory])
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* los filtros */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((category) => {
+          const isActive = category === selectedCategory
+          return (
+            <button
+              key={category}
+              type="button"
+              onClick={() => setSelectedCategory(category)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                isActive
+                  ? "border-aqua-light bg-aqua-light/10 text-aqua-light"
+                  : "border-border-subtle bg-bg-surface text-text-muted hover:border-aqua-light/60 hover:text-text-primary"
+              }`}
+            >
+              {category}
+            </button>
+          )
+        })}
+      </div>
+
+      
+
+      {filteredEvents.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredEvents.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              onClick={onSelectEvent}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="py-10 text-center text-sm text-text-muted">
+          No hay eventos en esta categoría.
+        </p>
+      )}
+    </div>
+  )
+}
+
+export default EventList

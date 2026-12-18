@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { SubmitEvent } from "react"
 
 export type VerificationCredentials = {
@@ -8,13 +8,16 @@ export type VerificationCredentials = {
 
 export type VerificationProps = {
     onClose: () => void
-    onSubmit?: (credentials: VerificationCredentials) => void
+    onSubmit?: (credentials: VerificationCredentials) => void | Promise<void>
     onLogin?: () => void
+    defaultEmail?: string
 }
 
-const VerificationCode = ({ onClose, onSubmit, onLogin }: VerificationProps) => {
+const VerificationCode = ({ onClose, onSubmit, onLogin, defaultEmail }: VerificationProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -22,13 +25,22 @@ const VerificationCode = ({ onClose, onSubmit, onLogin }: VerificationProps) => 
     emailRef.current?.focus()
   }, [])
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isSubmitting) return
     const data = new FormData(e.currentTarget)
-    onSubmit?.({
-      email: String(data.get("email") ?? ""),
-      code: String(data.get("code") ?? ""),
-    })
+    setError("")
+    setIsSubmitting(true)
+    try {
+      await onSubmit?.({
+        email: String(data.get("email") ?? ""),
+        code: String(data.get("code") ?? ""),
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al verificar el email")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -97,14 +109,22 @@ const VerificationCode = ({ onClose, onSubmit, onLogin }: VerificationProps) => 
               required
               autoComplete="email"
               placeholder="tu@email.com"
+              defaultValue={defaultEmail ?? ''}
               className="w-full rounded-xl border border-border-subtle bg-bg-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40"
             />
           </div>
 
+          {error && (
+            <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full rounded-xl bg-violet-deep py-3 font-semibold text-text-primary transition-colors hover:bg-violet-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40">
-            Ingresar Código
+            disabled={isSubmitting}
+            className="w-full rounded-xl bg-violet-deep py-3 font-semibold text-text-primary transition-colors hover:bg-violet-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40 disabled:opacity-60">
+            {isSubmitting ? "Verificando..." : "Ingresar Código"}
           </button>
         </form>
 
