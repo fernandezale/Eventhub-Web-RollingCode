@@ -4,27 +4,20 @@ export type EventCategory =
 | 'Teatro & Stand Up'
 | 'Otros';
 
-export interface EventLocation {
-    name: string;
-    address: string;
-    city: string;
-}
-
 export type EventStatus = 'disponible' | 'agotado' | 'cancelado';
 
 export interface Event {
-    id: string;
+    _id: string;
     title: string;
     description: string;
-    category: EventCategory;
-    artist: string;
-    location: EventLocation;
-    startDate: Date;
-    endDate: Date;
+    category: string;
+    location: string;
+    date: string;
     price: number;
-    stock: number;
-    status: EventStatus;
-    imageUrl: string;
+    capacity: number;
+    availableTickets: number;
+    isActive: boolean;
+    image?: string;
 }
 
 export interface Sponsor {

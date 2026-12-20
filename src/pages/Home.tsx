@@ -73,7 +73,7 @@ const HomePage: FC = () => {
                     {mainEvent.title}
                   </h3>
                   <p className="truncate text-xs text-text-muted">
-                    {mainEvent.artist} · {mainEvent.category}
+                    {mainEvent.category ?? 'Otros'}
                   </p>
                 </div>
                 <span className="ml-3 shrink-0 rounded-lg border border-violet-mid/50 bg-violet-deep/40 px-2 py-0.5 text-[10px] font-bold text-mint-soft sm:px-2.5 sm:py-1 sm:text-xs">
@@ -103,7 +103,7 @@ const HomePage: FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-text-muted sm:text-xs">
-                <span>{mainEvent.location.name}</span>
+                <span>{mainEvent.location}</span>
                 <span className="font-semibold text-mint-neon">● QR Activo</span>
               </div>
             </div>
