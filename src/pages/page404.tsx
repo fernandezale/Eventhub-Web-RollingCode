@@ -1,13 +1,14 @@
 
 import "./page404.css";
+import logo from "../assets/TICKETO-LOGO.png";
 
 function Page404() {
   return (
     <main className="error-page">
       <header className="error-header">
         <a href="/" className="error-logo">
-          <span className="logo-icon">▦</span>
-          <span>EventHub AI</span>
+          <img src={logo} alt="TICKETO" className="logo-icon" />
+          <span>TICKETO</span>
         </a>
       </header>
 
@@ -32,7 +33,7 @@ function Page404() {
         </a>
 
         <span className="error-message">
-          EVENTHUB AI · TU PRÓXIMA EXPERIENCIA COMIENZA AQUÍ
+          TICKETO · TU PRÓXIMA EXPERIENCIA COMIENZA AQUÍ
         </span>
       </section>
     </main>

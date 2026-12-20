@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, NavLink } from "react-router"
 import type { NavLinkRenderProps } from "react-router"
+import logo from "../assets/TICKETO-LOGO.png"
 
 export type ViewerRole = "visitor" | "cliente" | "organizador" | "superAdmin"
 
@@ -91,24 +92,13 @@ const Navbar = ({
             to="/"
             className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c084fc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
           >
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#92174c]/20 text-[#f0abfc] ring-1 ring-[#92174c]/50">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-5"
-                aria-hidden="true"
-              >
-                <rect x="3" y="4.5" width="18" height="16" rx="3" />
-                <path d="M8 2.5v4M16 2.5v4M3 9.5h18" />
-                <path d="m9.5 14 1.8 1.8 3.2-3.6" />
-              </svg>
-            </span>
+            <img
+              src={logo}
+              alt="TICKETO"
+              className="size-10 object-contain"
+            />
             <span className="text-base font-semibold tracking-tight text-white">
-              EventHub <span className="text-[#f0abfc]">AI</span>
+              TICKETO
             </span>
           </Link>
 
