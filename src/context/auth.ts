@@ -20,7 +20,8 @@ export type AuthContextType = {
   verifyEmail: (credentials: { email: string; code: string }) => Promise<void>
 }
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5300'
+const API_BASE =
+  import.meta.env.VITE_API_URL ?? 'https://eventhub-event-rollingcode-backend.onrender.com'
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 

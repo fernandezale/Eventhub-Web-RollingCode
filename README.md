@@ -41,7 +41,7 @@ Construido con React, TypeScript, Vite y Tailwind CSS.
   - `POST /api/auth/register`
   - `POST /api/auth/verify-email`
 - La URL del backend se toma de `VITE_API_URL` y por defecto es
-  `http://localhost:5300`.
+  `https://eventhub-event-rollingcode-backend.onrender.com`.
 
 ### Panel de administración (`/admin`)
 
@@ -104,9 +104,10 @@ pnpm install
 pnpm dev
 ```
 
-Para conectar con el backend, definí `VITE_API_URL` en un archivo `.env`
-(por ejemplo `VITE_API_URL=http://localhost:5300`). Si no se define, se usa
-`http://localhost:5300`.
+Por defecto la app apunta al backend desplegado en Render
+(`https://eventhub-event-rollingcode-backend.onrender.com`). Para usar un
+backend local u otro entorno, definí `VITE_API_URL` en un archivo `.env`
+(por ejemplo `VITE_API_URL=http://localhost:5300`).
 
 ## Estructura del proyecto
 
