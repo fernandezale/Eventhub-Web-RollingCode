@@ -9,7 +9,7 @@ export type EventStatus = 'disponible' | 'agotado' | 'cancelado';
 export interface Event {
     _id: string;
     title: string;
-    description: string;
+    description?: string;
     category: string;
     location: string;
     date: string;
@@ -23,4 +23,5 @@ export interface Event {
 export interface Sponsor {
   name: string
   category: string
+  logo?: string
 }
