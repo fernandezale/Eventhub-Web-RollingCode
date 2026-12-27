@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, NavLink } from "react-router"
 import type { NavLinkRenderProps } from "react-router"
+import type { User } from "../context/auth"
 import logo from "../assets/TICKETO-LOGO.png"
 
 export type ViewerRole = "visitor" | "cliente" | "organizador" | "superAdmin"
@@ -11,13 +12,10 @@ type NavItem = {
   end?: boolean
 }
 
-type RoleAction = {
-  label: string
-  to: string
-}
-
 type NavbarProps = {
   role?: ViewerRole
+  user?: User | null
+  loading?: boolean
   onLoginClick?: () => void
   onLogoutClick?: () => void
 }
@@ -25,57 +23,53 @@ type NavbarProps = {
 const PUBLIC_ITEMS: NavItem[] = [{ label: "Inicio", to: "/", end: true }]
 
 /*
- * Enlaces que dependen del rol. Se completan cuando AppRouter registre
- * las rutas correspondientes; hasta entonces no se renderiza ningún enlace
- * para evitar navegar a rutas inexistentes.
+ * Enlaces que dependen del rol. Se renderizan como enlaces de navegación,
+ * no como botones de acción.
  */
 const ROLE_ITEMS: Record<ViewerRole, NavItem[]> = {
   visitor: [],
   cliente: [],
-  organizador: [],
-  superAdmin: [],
-}
-
-/*
- * CTA principal por rol. Mientras no exista una ruta real para cada rol,
- * se mantiene en null para no inventar flujos de autenticación.
- */
-const ROLE_ACTIONS: Record<ViewerRole, RoleAction | null> = {
-  visitor: null,
-  cliente: null,
-  organizador: { label: "Administrar eventos", to: "/admin" },
-  superAdmin: { label: "Administrar eventos", to: "/admin" },
+  organizador: [{ label: "Administrar eventos", to: "/admin" }],
+  superAdmin: [{ label: "Administrar eventos", to: "/admin" }],
 }
 
 const desktopLinkClass = ({ isActive }: NavLinkRenderProps) =>
   [
-    "inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c084fc]",
-    "focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]",
+    "inline-flex h-9 items-center text-sm font-medium transition-colors",
+    "focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2",
+    "focus-visible:ring-aqua-light/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface",
     isActive
-      ? "bg-[#92174c]/25 text-white"
-      : "text-[#b6ccde] hover:bg-[#92174c]/15 hover:text-white",
+      ? "text-text-primary underline decoration-aqua-light decoration-2 underline-offset-8"
+      : "text-text-muted hover:text-text-primary",
   ].join(" ")
 
 const mobileLinkClass = ({ isActive }: NavLinkRenderProps) =>
   [
-    "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c084fc]",
-    "focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]",
+    "flex min-h-11 items-center px-1 text-sm font-medium transition-colors",
+    "focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2",
+    "focus-visible:ring-aqua-light/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface",
     isActive
-      ? "bg-[#92174c]/25 text-white"
-      : "text-[#b6ccde] hover:bg-[#92174c]/15 hover:text-white",
+      ? "text-text-primary underline decoration-aqua-light decoration-2 underline-offset-4"
+      : "text-text-muted hover:text-text-primary",
   ].join(" ")
 
 const Navbar = ({
   role = "visitor",
+  user = null,
+  loading = false,
   onLoginClick,
   onLogoutClick,
 }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const navItems = [...PUBLIC_ITEMS, ...ROLE_ITEMS[role]]
-  const roleAction = ROLE_ACTIONS[role]
-  const canLogin = role === "visitor"
+  const canLogin = !user
+  const displayName = user ? user.username?.trim() || user.email : ""
+  const initial = displayName.charAt(0).toUpperCase() || "?"
+
+  const handleLogoutClick = () => {
+    setIsMenuOpen(false)
+    onLogoutClick?.()
+  }
 
   return (
     <>
@@ -104,7 +98,7 @@ const Navbar = ({
 
           <div className="hidden items-center gap-3 md:flex">
             <nav aria-label="Navegación principal">
-              <ul className="flex items-center gap-1">
+              <ul className="flex items-center gap-5">
                 {navItems.map((item) => (
                   <li key={item.to}>
                     <NavLink
@@ -119,30 +113,52 @@ const Navbar = ({
               </ul>
             </nav>
 
-            {roleAction && (
-              <Link
-                to={roleAction.to}
-                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
+            {loading ? (
+              <div
+                role="status"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-border-subtle bg-bg-elevated px-3"
               >
-                {roleAction.label}
-              </Link>
-            )}
-
-            {canLogin ? (
+                <span
+                  aria-hidden="true"
+                  className="size-6 animate-pulse rounded-full bg-border-subtle motion-reduce:animate-none"
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-16 animate-pulse rounded bg-border-subtle motion-reduce:animate-none"
+                />
+                <span className="sr-only">Cargando sesión</span>
+              </div>
+            ) : user ? (
+              <>
+                <div className="inline-flex h-9 min-w-0 items-center gap-2 rounded-lg border border-border-subtle bg-bg-elevated px-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full bg-violet-deep text-xs font-bold text-text-primary"
+                  >
+                    {initial}
+                  </span>
+                  <span className="sr-only">Sesión iniciada como </span>
+                  <span className="max-w-32 truncate text-sm font-medium text-text-primary">
+                    {displayName}
+                  </span>
+                </div>
+                {onLogoutClick && (
+                  <button
+                    type="button"
+                    onClick={handleLogoutClick}
+                    className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
+                  >
+                    Cerrar sesión
+                  </button>
+                )}
+              </>
+            ) : canLogin ? (
               <button
                 type="button"
                 onClick={onLoginClick}
-                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
+                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
               >
                 Ingresar
-              </button>
-            ) : onLogoutClick ? (
-              <button
-                type="button"
-                onClick={onLogoutClick}
-                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
-              >
-                Cerrar sesión
               </button>
             ) : null}
           </div>
@@ -210,36 +226,62 @@ const Navbar = ({
                 </li>
               ))}
 
-              {roleAction && (
-                <li className="pt-2">
-                  <Link
-                    to={roleAction.to}
-                    className="flex min-h-11 items-center justify-center rounded-lg bg-[#92174c] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
-                    onClick={() => setIsMenuOpen(false)}
+              {loading ? (
+                <li className="mt-1 border-t border-border-subtle pt-3">
+                  <div
+                    role="status"
+                    className="flex min-h-11 items-center gap-2.5 px-1"
                   >
-                    {roleAction.label}
-                  </Link>
+                    <span
+                      aria-hidden="true"
+                      className="size-7 animate-pulse rounded-full bg-border-subtle motion-reduce:animate-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-24 animate-pulse rounded bg-border-subtle motion-reduce:animate-none"
+                    />
+                    <span className="sr-only">Cargando sesión</span>
+                  </div>
                 </li>
-              )}
-
-              {canLogin ? (
-                <li className="mt-1 border-t border-[#49425b]/60 pt-3">
+              ) : user ? (
+                <>
+                  <li className="mt-1 border-t border-border-subtle pt-3">
+                    <div className="flex min-h-11 items-center gap-2.5 px-1">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-violet-deep text-xs font-bold text-text-primary"
+                      >
+                        {initial}
+                      </span>
+                      <span className="sr-only">Sesión iniciada como </span>
+                      <span className="min-w-0 truncate text-sm font-medium text-text-primary">
+                        {displayName}
+                      </span>
+                    </div>
+                  </li>
+                  {onLogoutClick && (
+                    <li className="pt-1">
+                      <button
+                        type="button"
+                        onClick={handleLogoutClick}
+                        className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
+                      >
+                        Cerrar sesión
+                      </button>
+                    </li>
+                  )}
+                </>
+              ) : canLogin ? (
+                <li className="mt-1 border-t border-border-subtle pt-3">
                   <button
                     type="button"
-                    onClick={onLoginClick}
-                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
+                    onClick={() => {
+                      setIsMenuOpen(false)
+                      onLoginClick?.()
+                    }}
+                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
                   >
                     Ingresar
-                  </button>
-                </li>
-              ) : onLogoutClick ? (
-                <li className="mt-1 border-t border-[#49425b]/60 pt-3">
-                  <button
-                    type="button"
-                    onClick={onLogoutClick}
-                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
-                  >
-                    Cerrar sesión
                   </button>
                 </li>
               ) : null}

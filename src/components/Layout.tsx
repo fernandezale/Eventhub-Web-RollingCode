@@ -10,7 +10,7 @@ import type { VerificationCredentials } from "./VerificationCode"
 import { useAuth } from "../context/auth"
 
 const Layout = () => {
-  const { user, logout, login, register, verifyEmail } = useAuth()
+  const { user, loading, logout, login, register, verifyEmail } = useAuth()
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
   const [isVerificationOpen, setIsVerificationOpen] = useState(false)
@@ -65,6 +65,8 @@ const Layout = () => {
 
       <Navbar
         role={navbarRole}
+        user={user}
+        loading={loading}
         onLoginClick={() => setIsLoginOpen(true)}
         onLogoutClick={handleLogout}
       />

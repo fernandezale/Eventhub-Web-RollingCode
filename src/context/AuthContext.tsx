@@ -73,12 +73,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const logout = async () => {
-    await fetch(`${API_BASE}/api/auth/logout`, {
-      method: 'POST',
-      credentials: 'include',
-    })
-    setUser(null)
-    setLoading(false)
+    try {
+      await fetch(`${API_BASE}/api/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+    } catch {
+      // Aunque falle la red, limpiamos la sesión local para reflejar el logout en la UI.
+    } finally {
+      setUser(null)
+      setLoading(false)
+    }
   }
 
   const register = async (credentials: {
