@@ -32,14 +32,21 @@ export const apiRequest = async <T = unknown>(
     ...requestOptions
   } = options
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    credentials: 'include',
-    ...requestOptions,
-    headers: {
-      ...(requestOptions.body ? { 'Content-Type': 'application/json' } : {}),
-      ...requestOptions.headers,
-    },
-  })
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      credentials: 'include',
+      ...requestOptions,
+      headers: {
+        ...(requestOptions.body ? { 'Content-Type': 'application/json' } : {}),
+        ...requestOptions.headers,
+      },
+    })
+  } catch (error) {
+    // Los pedidos cancelados se ignoran; el resto se muestra como error de conexión.
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    throw new Error(fallbackMessage, { cause: error })
+  }
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}))
