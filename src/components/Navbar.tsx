@@ -1,253 +1,234 @@
-import { useState } from "react"
-import { Link, NavLink } from "react-router"
-import type { NavLinkRenderProps } from "react-router"
-import logo from "../assets/TICKETO-LOGO.png"
+import { useState } from 'react'
+import { Link, NavLink, type NavLinkRenderProps } from 'react-router'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  ArrowRight01Icon,
+  Cancel01Icon,
+  Login03Icon,
+  Logout01Icon,
+  Menu01Icon,
+  Ticket01Icon,
+} from '@hugeicons/core-free-icons'
+import logo from '../assets/TICKETO-LOGO.png'
+import { cn } from './ui'
 
-export type ViewerRole = "visitor" | "cliente" | "organizador" | "superAdmin"
-
-type NavItem = {
-  label: string
-  to: string
-  end?: boolean
-}
-
-type RoleAction = {
-  label: string
-  to: string
-}
+export type ViewerRole = 'visitor' | 'cliente' | 'organizador' | 'superAdmin'
 
 type NavbarProps = {
   role?: ViewerRole
+  username?: string
   onLoginClick?: () => void
   onLogoutClick?: () => void
 }
 
-const PUBLIC_ITEMS: NavItem[] = [{ label: "Inicio", to: "/", end: true }]
-
-/*
- * Enlaces que dependen del rol. Se completan cuando AppRouter registre
- * las rutas correspondientes; hasta entonces no se renderiza ningún enlace
- * para evitar navegar a rutas inexistentes.
- */
-const ROLE_ITEMS: Record<ViewerRole, NavItem[]> = {
-  visitor: [],
-  cliente: [],
-  organizador: [],
-  superAdmin: [],
-}
-
-/*
- * CTA principal por rol. Mientras no exista una ruta real para cada rol,
- * se mantiene en null para no inventar flujos de autenticación.
- */
-const ROLE_ACTIONS: Record<ViewerRole, RoleAction | null> = {
-  visitor: null,
-  cliente: null,
-  organizador: { label: "Administrar eventos", to: "/admin" },
-  superAdmin: { label: "Administrar eventos", to: "/admin" },
-}
-
-const desktopLinkClass = ({ isActive }: NavLinkRenderProps) =>
-  [
-    "inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c084fc]",
-    "focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]",
+const linkClass = ({ isActive }: NavLinkRenderProps) =>
+  cn(
+    'inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors',
     isActive
-      ? "bg-[#92174c]/25 text-white"
-      : "text-[#b6ccde] hover:bg-[#92174c]/15 hover:text-white",
-  ].join(" ")
+      ? 'bg-elevated text-fg'
+      : 'text-muted hover:bg-elevated hover:text-fg',
+  )
 
-const mobileLinkClass = ({ isActive }: NavLinkRenderProps) =>
-  [
-    "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c084fc]",
-    "focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]",
-    isActive
-      ? "bg-[#92174c]/25 text-white"
-      : "text-[#b6ccde] hover:bg-[#92174c]/15 hover:text-white",
-  ].join(" ")
+const ROLE_LABEL: Record<ViewerRole, string> = {
+  visitor: 'Visitante',
+  cliente: 'Cliente',
+  organizador: 'Organizador',
+  superAdmin: 'SuperAdmin',
+}
 
 const Navbar = ({
-  role = "visitor",
+  role = 'visitor',
+  username,
   onLoginClick,
   onLogoutClick,
 }: NavbarProps) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const navItems = [...PUBLIC_ITEMS, ...ROLE_ITEMS[role]]
-  const roleAction = ROLE_ACTIONS[role]
-  const canLogin = role === "visitor"
+  const [open, setOpen] = useState(false)
+  const canManage = role === 'organizador' || role === 'superAdmin'
+
+  const close = () => setOpen(false)
 
   return (
-    <>
-      <header
-        className="sticky top-0 z-50 border-b border-[#49425b]/60 bg-[#190a26]/95 backdrop-blur-md"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && isMenuOpen) {
-            setIsMenuOpen(false)
-          }
-        }}
-      >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c084fc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
+    <header className="sticky top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-17 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link to="/" onClick={close} className="flex items-center gap-2.5 rounded-lg">
+          <img src={logo} alt="" className="size-9 object-contain" />
+          <span className="font-display text-lg font-extrabold tracking-tight">
+            Ticketo
+          </span>
+        </Link>
+
+        <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">
+          <NavLink to="/" end className={linkClass}>
+            Inicio
+          </NavLink>
+          <a
+            href="/#eventos"
+            className="inline-flex h-9 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-elevated hover:text-fg"
           >
-            <img
-              src={logo}
-              alt="TICKETO"
-              className="size-10 object-contain"
-            />
-            <span className="text-base font-semibold tracking-tight text-white">
-              TICKETO
-            </span>
-          </Link>
+            Eventos
+          </a>
+          <a
+            href="/#como-funciona"
+            className="inline-flex h-9 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-elevated hover:text-fg"
+          >
+            Cómo funciona
+          </a>
+          {canManage ? (
+            <NavLink to="/admin" className={linkClass}>
+              Administrar
+            </NavLink>
+          ) : null}
+          {role === 'superAdmin' ? (
+            <NavLink to="/usuarios" className={linkClass}>
+              Usuarios
+            </NavLink>
+          ) : null}
+        </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
-            <nav aria-label="Navegación principal">
-              <ul className="flex items-center gap-1">
-                {navItems.map((item) => (
-                  <li key={item.to}>
-                    <NavLink
-                      to={item.to}
-                      end={item.end}
-                      className={desktopLinkClass}
-                    >
-                      {item.label}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            {roleAction && (
+        <div className="hidden items-center gap-3 md:flex">
+          {role === 'visitor' ? (
+            <button
+              type="button"
+              onClick={onLoginClick}
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-violet-deep px-4 text-sm font-semibold text-fg transition-colors hover:bg-violet-mid"
+            >
+              <HugeiconsIcon icon={Login03Icon} size={16} strokeWidth={1.8} />
+              Ingresar
+            </button>
+          ) : (
+            <>
               <Link
-                to={roleAction.to}
-                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
+                to="/panel"
+                aria-label="Ir a mi panel"
+                className="flex items-center gap-2 border-l border-line pl-3 transition-colors hover:text-aqua-accent"
               >
-                {roleAction.label}
+                <span className="grid size-8 place-items-center rounded-full bg-cyan-accent/10 font-display text-xs font-bold text-cyan-accent">
+                  {(username || role).slice(0, 1).toUpperCase()}
+                </span>
+                <span className="leading-tight">
+                  <span className="block max-w-32 truncate text-xs font-semibold text-fg">
+                    {username || ROLE_LABEL[role]}
+                  </span>
+                  <span className="block text-[10px] text-muted uppercase">
+                    {ROLE_LABEL[role]}
+                  </span>
+                </span>
               </Link>
-            )}
-
-            {canLogin ? (
-              <button
-                type="button"
-                onClick={onLoginClick}
-                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
-              >
-                Ingresar
-              </button>
-            ) : onLogoutClick ? (
               <button
                 type="button"
                 onClick={onLogoutClick}
-                className="inline-flex h-9 items-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-danger/50 hover:text-danger"
               >
-                Cerrar sesión
+                <HugeiconsIcon icon={Logout01Icon} size={15} strokeWidth={1.8} />
+                Salir
               </button>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg border border-[#49425b]/60 text-[#b6ccde] transition-colors hover:bg-[#92174c]/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c084fc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26] md:hidden"
-            aria-expanded={isMenuOpen}
-            aria-controls="navegacion-movil"
-            aria-label={
-              isMenuOpen
-                ? "Cerrar menú de navegación"
-                : "Abrir menú de navegación"
-            }
-            onClick={() => setIsMenuOpen((open) => !open)}
-          >
-            {isMenuOpen ? (
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                className="size-5"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                className="size-5"
-                aria-hidden="true"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            )}
-          </button>
+            </>
+          )}
         </div>
 
-        <div
-          id="navegacion-movil"
-          hidden={!isMenuOpen}
-          className="border-t border-[#49425b]/60 md:hidden"
+        <button
+          type="button"
+          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line text-fg md:hidden"
+          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={open}
+          aria-controls="menu-movil"
+          onClick={() => setOpen((value) => !value)}
         >
-          <nav
-            aria-label="Navegación móvil"
-            className="mx-auto max-w-7xl px-4 py-4 sm:px-6"
-          >
-            <ul className="flex flex-col gap-1">
-              {navItems.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    className={mobileLinkClass}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
+          <HugeiconsIcon
+            icon={open ? Cancel01Icon : Menu01Icon}
+            size={19}
+            strokeWidth={1.8}
+          />
+        </button>
+      </div>
 
-              {roleAction && (
-                <li className="pt-2">
-                  <Link
-                    to={roleAction.to}
-                    className="flex min-h-11 items-center justify-center rounded-lg bg-[#92174c] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#b01d5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0abfc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#190a26]"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {roleAction.label}
-                  </Link>
-                </li>
-              )}
-
-              {canLogin ? (
-                <li className="mt-1 border-t border-[#49425b]/60 pt-3">
-                  <button
-                    type="button"
-                    onClick={onLoginClick}
-                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
-                  >
-                    Ingresar
-                  </button>
-                </li>
-              ) : onLogoutClick ? (
-                <li className="mt-1 border-t border-[#49425b]/60 pt-3">
-                  <button
-                    type="button"
-                    onClick={onLogoutClick}
-                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-[#92174c] px-4 text-sm font-semibold text-white"
-                  >
-                    Cerrar sesión
-                  </button>
-                </li>
-              ) : null}
-            </ul>
+      {open ? (
+        <div id="menu-movil" className="border-t border-line bg-surface px-4 py-4 md:hidden">
+          <nav aria-label="Navegación móvil" className="flex flex-col gap-1">
+            <Link
+              to="/"
+              onClick={close}
+              className="rounded-xl px-3 py-2.5 text-sm font-medium text-fg hover:bg-elevated"
+            >
+              Inicio
+            </Link>
+            <a
+              href="/#eventos"
+              onClick={close}
+              className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+            >
+              Eventos
+            </a>
+            <a
+              href="/#como-funciona"
+              onClick={close}
+              className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+            >
+              Cómo funciona
+            </a>
+            {role !== 'visitor' ? (
+              <Link
+                to="/panel"
+                onClick={close}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+              >
+                Mi panel
+              </Link>
+            ) : null}
+            {canManage ? (
+              <Link
+                to="/admin"
+                onClick={close}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+              >
+                Administrar eventos
+              </Link>
+            ) : null}
+            {role === 'superAdmin' ? (
+              <Link
+                to="/usuarios"
+                onClick={close}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+              >
+                Usuarios
+              </Link>
+            ) : null}
           </nav>
+          <div className="mt-4 border-t border-line pt-4">
+            {role === 'visitor' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  close()
+                  onLoginClick?.()
+                }}
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-violet-deep text-sm font-semibold text-fg"
+              >
+                <HugeiconsIcon icon={Ticket01Icon} size={16} strokeWidth={1.8} />
+                Ingresar
+              </button>
+            ) : (
+              <div className="flex items-center justify-between gap-3">
+                <span className="truncate text-sm font-semibold text-fg">
+                  {username || ROLE_LABEL[role]}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    close()
+                    onLogoutClick?.()
+                  }}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-muted"
+                >
+                  Cerrar sesión
+                  <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={1.8} />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </header>
-    </>
+      ) : null}
+    </header>
   )
 }
 
