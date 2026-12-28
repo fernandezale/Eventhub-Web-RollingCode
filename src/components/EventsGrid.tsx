@@ -29,14 +29,13 @@ const EventsGrid = ({ onSelectEvent }: EventListProps) => {
     <section id="todos-los-eventos" className="py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="La cartelera completa"
           title="Todos los eventos"
-          description="Filtrá por lo que te gusta y abrí cada fecha para ver detalle, precio y disponibilidad."
+          description="Filtrá por categoría y abrí cada fecha para ver detalle, precio y disponibilidad."
         />
 
         <div className="mt-8 flex flex-wrap items-center gap-2">
           <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
-            <HugeiconsIcon icon={FilterIcon} size={14} />
+            <HugeiconsIcon icon={FilterIcon} size={15} strokeWidth={1.8} />
             Filtrar
           </span>
           {categories.map((category) => {
@@ -45,12 +44,13 @@ const EventsGrid = ({ onSelectEvent }: EventListProps) => {
               <button
                 key={category}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedCategory(category)}
                 className={cn(
                   'cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm',
                   active
-                    ? 'border-gold bg-gold text-ink'
-                    : 'border-line bg-surface text-muted hover:border-gold/50 hover:text-cream',
+                    ? 'border-fg bg-fg text-ink'
+                    : 'border-line bg-surface text-muted hover:border-fg/20 hover:text-fg',
                 )}
               >
                 {category}

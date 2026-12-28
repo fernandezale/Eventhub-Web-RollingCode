@@ -48,6 +48,8 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
             <img
               src={event.image}
               alt={event.title}
+              loading="lazy"
+              decoding="async"
               className="aspect-[4/3] h-full w-full object-cover"
             />
           ) : (
@@ -55,7 +57,7 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
               Sin imagen
             </div>
           )}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink to-transparent p-4 pt-14">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/60 to-transparent p-4 pt-14">
             <div className="flex flex-wrap gap-2">
               <Badge tone="gold">{event.category || 'Otros'}</Badge>
               <Badge tone={statusTone[status]}>{statusLabel(status)}</Badge>
@@ -68,23 +70,23 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
             {event.description || 'Sin descripción por ahora.'}
           </p>
 
-          <dl className="mt-5 grid gap-3 rounded-2xl border border-line/80 bg-ink/50 p-4 text-sm">
+          <dl className="mt-5 grid gap-3 rounded-2xl border border-line bg-ink/60 p-4 text-sm">
             <div className="flex items-start gap-3">
-              <HugeiconsIcon icon={Calendar03Icon} size={17} className="mt-0.5 shrink-0 text-gold" />
+              <HugeiconsIcon icon={Calendar03Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-gold" />
               <div>
                 <dt className="text-[10px] tracking-widest text-muted uppercase">Fecha</dt>
                 <dd className="text-cream">{formatEventDate(event.date)}</dd>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <HugeiconsIcon icon={Location01Icon} size={17} className="mt-0.5 shrink-0 text-gold" />
+              <HugeiconsIcon icon={Location01Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-gold" />
               <div>
                 <dt className="text-[10px] tracking-widest text-muted uppercase">Lugar</dt>
                 <dd className="text-cream">{event.location}</dd>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <HugeiconsIcon icon={Ticket01Icon} size={17} className="mt-0.5 shrink-0 text-gold" />
+              <HugeiconsIcon icon={Ticket01Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-gold" />
               <div>
                 <dt className="text-[10px] tracking-widest text-muted uppercase">Disponibilidad</dt>
                 <dd className="text-cream">
@@ -97,10 +99,10 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
           </dl>
 
           <div className="mt-auto pt-6">
-            <div className="flex items-end justify-between gap-4 border-t border-line/70 pt-4">
+            <div className="flex items-end justify-between gap-4 border-t border-line pt-4">
               <div>
                 <p className="flex items-center gap-1.5 text-[10px] tracking-widest text-muted uppercase">
-                  <HugeiconsIcon icon={Clock01Icon} size={12} />
+                  <HugeiconsIcon icon={Clock01Icon} size={14} strokeWidth={1.8} />
                   Entrada general
                 </p>
                 <p className="font-display text-3xl font-bold text-cream">

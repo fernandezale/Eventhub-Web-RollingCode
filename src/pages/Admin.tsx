@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties, type FC } from 'react'
+import { useMemo, useRef, useState, type FC } from 'react'
 import { useForm } from 'react-hook-form'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -15,7 +15,7 @@ import { placeholderEvents } from '../data/PlaceholderEvents'
 import type { Event } from '../types/event'
 import { formatEventDate, formatPrice, getEventStatus, statusLabel } from '../utils/eventFormatters'
 import { useAuth } from '../context/auth'
-import { Badge, Button, Field, IconButton, Modal, SectionHeading, TextInput, cn, fieldClass } from '../components/ui'
+import { Badge, Button, Field, IconButton, Modal, SectionHeading, TextInput, cn, fieldClass, spotlightCardStyle } from '../components/ui'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
 import LineSidebar from '../components/reactbits/LineSidebar'
 import CountUp from '../components/reactbits/CountUp'
@@ -167,16 +167,16 @@ const Admin: FC = () => {
   }, [events])
 
   const filterSelect =
-    'h-full rounded-xl border border-line bg-ink/70 px-3 text-xs text-cream outline-none focus:border-gold/70'
+    'h-full rounded-xl border border-line bg-ink/70 px-3 text-xs text-fg outline-none focus:border-cyan-accent'
 
   return (
     <div className="bg-ink">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="font-serif text-base text-gold italic">
+            <p className="text-xs font-semibold tracking-[0.16em] text-aqua-accent uppercase">
               {user?.role === 'superAdmin' ? 'Panel superAdmin' : 'Panel de gestión'}
-            </span>
+            </p>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
               Tus eventos, en orden.
             </h1>
@@ -193,16 +193,16 @@ const Admin: FC = () => {
 
         <div className="grid gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-2xl border border-line/80 bg-surface p-3">
+            <div className="sticky top-24 rounded-2xl border border-line bg-surface p-3">
               <p className="px-3 pt-2 text-[10px] font-semibold tracking-widest text-muted uppercase">
                 Navegación
               </p>
               <LineSidebar
                 items={['Resumen', 'Mis eventos', 'Nuevo evento']}
                 defaultActive={0}
-                accentColor="#f2b263"
-                textColor="#b8a8ba"
-                markerColor="#3a2942"
+                accentColor="#48bfe3"
+                textColor="#a1a1a1"
+                markerColor="rgba(255, 255, 255, 0.16)"
                 fontSize={0.95}
                 itemGap={16}
                 proximityRadius={90}
@@ -218,7 +218,7 @@ const Admin: FC = () => {
                   listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }}
               />
-              <p className="mt-4 rounded-xl border border-line/70 bg-ink/50 p-3 text-[11px] leading-relaxed text-muted">
+              <p className="mt-4 rounded-xl border border-line bg-ink/50 p-3 text-[11px] leading-relaxed text-muted">
                 Los cambios se guardan en esta sesión. La conexión con la API de eventos está
                 pendiente.
               </p>
@@ -237,22 +237,16 @@ const Admin: FC = () => {
                 <SpotlightCard
                   key={stat.label}
                   theme="dark"
-                  spotlightColor="#f2b263"
-                  intensity={0.12}
-                  borderGlow={0.4}
-                  className="!rounded-2xl !p-5"
-                  style={
-                    {
-                      '--spotlight-card-surface': '#160d1b',
-                      '--spotlight-card-border': '#3a2942',
-                      '--spotlight-card-shadow': 'none',
-                    } as CSSProperties
-                  }
+                  spotlightColor="#56cfe1"
+                  intensity={0.1}
+                  borderGlow={0.55}
+                  className="rounded-2xl! p-5!"
+                  style={spotlightCardStyle}
                 >
                   <p className="text-[10px] font-semibold tracking-widest text-muted uppercase">
                     {stat.label}
                   </p>
-                  <p className="mt-2 font-display text-3xl font-bold text-cream">
+                  <p className="mt-2 font-display text-3xl font-bold text-fg">
                     <CountUp to={stat.value} suffix={stat.suffix} duration={1.3} />
                   </p>
                   <p className="mt-1 text-xs text-muted">{stat.helper}</p>
@@ -267,8 +261,8 @@ const Admin: FC = () => {
                 description="Buscá, filtrá y editá tus fechas publicadas."
               />
 
-              <div className="mt-6 rounded-2xl border border-line/80 bg-surface">
-                <div className="flex flex-col gap-3 border-b border-line/70 p-4 md:flex-row md:items-center">
+              <div className="mt-6 rounded-2xl border border-line bg-surface">
+                <div className="flex flex-col gap-3 border-b border-line p-4 md:flex-row md:items-center">
                   <div className="relative flex-1">
                     <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted">
                       <HugeiconsIcon icon={Search01Icon} size={16} />
@@ -320,7 +314,7 @@ const Admin: FC = () => {
                     {/* Desktop table */}
                     <div className="hidden overflow-x-auto md:block">
                       <table className="w-full text-left text-sm">
-                        <thead className="border-b border-line/70 bg-ink/40 text-[10px] font-semibold tracking-widest text-muted uppercase">
+                        <thead className="border-b border-line bg-ink/40 text-[10px] font-semibold tracking-widest text-muted uppercase">
                           <tr>
                             <th className="px-4 py-3">Evento</th>
                             <th className="px-4 py-3">Fecha y lugar</th>
@@ -334,16 +328,16 @@ const Admin: FC = () => {
                             const occupancy = calculateOccupancy(event)
                             const status = getEventStatus(event)
                             return (
-                              <tr key={event._id} className="align-middle transition-colors hover:bg-elevated/40">
+                              <tr key={event._id} className="align-middle transition-colors hover:bg-elevated/60">
                                 <td className="px-4 py-4">
                                   <div className="flex items-center gap-3">
                                     <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated">
                                       {event.image ? (
-                                        <img src={event.image} alt="" className="h-full w-full object-cover" />
+                                        <img src={event.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                                       ) : null}
                                     </div>
                                     <div className="min-w-0">
-                                      <p className="line-clamp-1 max-w-56 font-semibold text-cream">
+                                      <p className="line-clamp-1 max-w-56 font-semibold text-fg">
                                         {event.title}
                                       </p>
                                       <p className="mt-0.5 text-xs text-muted">
@@ -353,12 +347,12 @@ const Admin: FC = () => {
                                   </div>
                                 </td>
                                 <td className="px-4 py-4 text-xs text-muted">
-                                  <p className="flex items-center gap-1.5 text-cream/90">
-                                    <HugeiconsIcon icon={Calendar03Icon} size={13} className="text-gold" />
+                                  <p className="flex items-center gap-1.5 text-fg/90">
+                                    <HugeiconsIcon icon={Calendar03Icon} size={16} className="text-aqua-accent" />
                                     {formatEventDate(event.date)}
                                   </p>
                                   <p className="mt-1 flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={Location01Icon} size={13} className="text-gold" />
+                                    <HugeiconsIcon icon={Location01Icon} size={16} className="text-aqua-accent" />
                                     <span className="line-clamp-1 max-w-52">{event.location}</span>
                                   </p>
                                 </td>
@@ -375,7 +369,7 @@ const Admin: FC = () => {
                                     </div>
                                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
                                       <div
-                                        className="h-full rounded-full bg-berry"
+                                        className="h-full rounded-full bg-gradient-to-r from-violet-deep via-indigo-accent to-aqua-accent"
                                         style={{ width: `${occupancy}%` }}
                                       />
                                     </div>
@@ -384,14 +378,14 @@ const Admin: FC = () => {
                                 <td className="px-4 py-4">
                                   <div className="flex justify-end gap-2">
                                     <IconButton label="Editar evento" onClick={() => handleEdit(event)}>
-                                      <HugeiconsIcon icon={Edit01Icon} size={15} />
+                                      <HugeiconsIcon icon={Edit01Icon} size={16} />
                                     </IconButton>
                                     <IconButton
                                       label="Eliminar evento"
                                       onClick={() => handleDelete(event._id)}
                                       className="hover:border-danger/50 hover:text-danger"
                                     >
-                                      <HugeiconsIcon icon={Delete02Icon} size={15} />
+                                      <HugeiconsIcon icon={Delete02Icon} size={16} />
                                     </IconButton>
                                   </div>
                                 </td>
@@ -412,20 +406,20 @@ const Admin: FC = () => {
                             <div className="flex gap-3">
                               <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-line bg-elevated">
                                 {event.image ? (
-                                  <img src={event.image} alt="" className="h-full w-full object-cover" />
+                                  <img src={event.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                                 ) : null}
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-start justify-between gap-2">
-                                  <h3 className="line-clamp-2 font-semibold text-cream">{event.title}</h3>
+                                  <h3 className="line-clamp-2 font-semibold text-fg">{event.title}</h3>
                                   <Badge tone={statusTone[status]}>{statusLabel(status)}</Badge>
                                 </div>
                                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
-                                  <HugeiconsIcon icon={Calendar03Icon} size={13} className="text-gold" />
+                                  <HugeiconsIcon icon={Calendar03Icon} size={16} className="text-aqua-accent" />
                                   {formatEventDate(event.date)}
                                 </p>
                                 <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                                  <HugeiconsIcon icon={Location01Icon} size={13} className="shrink-0 text-gold" />
+                                  <HugeiconsIcon icon={Location01Icon} size={16} className="shrink-0 text-aqua-accent" />
                                   <span className="line-clamp-1">{event.location}</span>
                                 </p>
                               </div>
@@ -439,18 +433,18 @@ const Admin: FC = () => {
                                   </span>
                                 </div>
                                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
-                                  <div className="h-full rounded-full bg-berry" style={{ width: `${occupancy}%` }} />
+                                  <div className="h-full rounded-full bg-gradient-to-r from-violet-deep via-indigo-accent to-aqua-accent" style={{ width: `${occupancy}%` }} />
                                 </div>
                               </div>
                               <IconButton label="Editar evento" onClick={() => handleEdit(event)}>
-                                <HugeiconsIcon icon={Edit01Icon} size={15} />
+                                <HugeiconsIcon icon={Edit01Icon} size={16} />
                               </IconButton>
                               <IconButton
                                 label="Eliminar evento"
                                 onClick={() => handleDelete(event._id)}
                                 className="hover:border-danger/50 hover:text-danger"
                               >
-                                <HugeiconsIcon icon={Delete02Icon} size={15} />
+                                <HugeiconsIcon icon={Delete02Icon} size={16} />
                               </IconButton>
                             </div>
                           </article>
@@ -621,7 +615,7 @@ const Admin: FC = () => {
               </Field>
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-line/70 pt-5 sm:flex-row sm:justify-end">
+            <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" onClick={handleCloseModal}>
                 Cancelar
               </Button>

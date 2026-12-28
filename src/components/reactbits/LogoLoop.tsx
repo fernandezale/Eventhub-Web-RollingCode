@@ -183,7 +183,7 @@ interface EngineState {
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
+const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join('');
 
 const SMOOTH_TAU = 0.25;
 const GLIDE_TAU = 0.8;
@@ -223,7 +223,7 @@ const fadeMask = (size: number, vertical: boolean) => {
   for (let i = 12; i >= 0; i--) {
     stops.push(`rgba(0,0,0,${smootherstep(i / 12).toFixed(4)}) ${(100 - (span * i) / 12).toFixed(3)}%`);
   }
-  return `linear-gradient(${vertical ? 'to bottom' : 'to right'}, ${stops.join(', ')})`;
+  return `linear-gradient(${vertical ? 'to bottom' : 'to right'}, ${stops.join(',')})`;
 };
 
 const rotationMatrix = (degX: number, degY: number): number[] => {

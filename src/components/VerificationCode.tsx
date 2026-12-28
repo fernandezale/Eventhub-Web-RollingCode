@@ -82,10 +82,10 @@ const VerificationCode = ({
             autoFocus
             slotSize={42}
             gap={6}
-            accentColor="#f2b263"
-            slotColor="#221428"
-            digitColor="#f7f0e4"
-            inkColor="#f7f0e4"
+            accentColor="#48bfe3"
+            slotColor="#181818"
+            digitColor="#f5f5f5"
+            inkColor="#f5f5f5"
             dangerColor="#ff7a88"
             ariaLabel="Código de verificación de 6 dígitos"
           />
@@ -99,7 +99,7 @@ const VerificationCode = ({
         <Field label="Email" htmlFor="verification-email" error={errors.email?.message}>
           <div className="relative">
             <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">
-              <HugeiconsIcon icon={Mail01Icon} size={16} />
+              <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} />
             </span>
             <TextInput
               id="verification-email"
@@ -130,16 +130,16 @@ const VerificationCode = ({
 
         <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
           {isSubmitting ? 'Verificando…' : 'Verificar cuenta'}
-          {!isSubmitting ? <HugeiconsIcon icon={ArrowRight01Icon} size={17} /> : null}
+          {!isSubmitting ? <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={1.8} /> : null}
         </Button>
       </form>
 
-      <div className="mt-5 border-t border-line/70 pt-5 text-center text-sm text-muted">
+      <div className="mt-5 border-t border-line pt-5 text-center text-sm text-muted">
         ¿Ya verificaste tu mail?{' '}
         <button
           type="button"
           onClick={() => onLogin?.()}
-          className="cursor-pointer font-semibold text-gold underline-offset-4 hover:underline"
+          className="cursor-pointer font-semibold text-aqua-accent underline-offset-4 hover:underline"
         >
           Iniciá sesión
         </button>

@@ -6,7 +6,8 @@ import EventCard from './EventCard'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { IconButton, SectionHeading } from './ui'
 
-const SPEED = 0.45
+const SPEED = 0.75
+const RESUME_DELAY = 2600
 
 interface EventsCarouselProps {
   events: Event[]
@@ -22,14 +23,42 @@ export const EventsCarousel: FC<EventsCarouselProps> = ({
   onSelectEvent,
 }) => {
   const carouselRef = useRef<HTMLDivElement>(null)
-  const rafRef = useRef<number | null>(null)
-  const [paused, setPaused] = useState(false)
+  const resumeTimerRef = useRef<number | null>(null)
+  const [cooldown, setCooldown] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
+  const [inView, setInView] = useState(true)
   const reduceMotion = usePrefersReducedMotion()
 
-  const autoplay = !paused && !hovered && !focused && !reduceMotion
+  const autoplay = inView && !cooldown && !hovered && !focused && !reduceMotion
   const loopEvents = reduceMotion ? events : [...events, ...events]
+
+  useEffect(() => {
+    const el = carouselRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.05 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current)
+    },
+    [],
+  )
+
+  const pauseBriefly = () => {
+    setCooldown(true)
+    if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current)
+    resumeTimerRef.current = window.setTimeout(
+      () => setCooldown(false),
+      RESUME_DELAY,
+    )
+  }
 
   useEffect(() => {
     const el = carouselRef.current
@@ -44,22 +73,26 @@ export const EventsCarousel: FC<EventsCarouselProps> = ({
     const observer = new ResizeObserver(measure)
     if (el.firstElementChild) observer.observe(el.firstElementChild)
 
-    const step = () => {
+    let rafId = 0
+    let last = 0
+    const step = (now: number) => {
+      const dt = last ? Math.min(now - last, 64) : 16.67
+      last = now
       if (loopWidth > 0) {
-        el.scrollLeft += SPEED
-        if (el.scrollLeft >= loopWidth) el.scrollLeft -= loopWidth
+        const next = el.scrollLeft + SPEED * (dt / 16.67)
+        el.scrollLeft = next >= loopWidth ? next - loopWidth : next
       }
-      rafRef.current = requestAnimationFrame(step)
+      rafId = requestAnimationFrame(step)
     }
-    rafRef.current = requestAnimationFrame(step)
+    rafId = requestAnimationFrame(step)
     return () => {
       observer.disconnect()
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      cancelAnimationFrame(rafId)
     }
   }, [autoplay])
 
   const scrollBy = (amount: number) => {
-    setPaused(true)
+    pauseBriefly()
     carouselRef.current?.scrollBy({ left: amount, behavior: 'smooth' })
   }
 
@@ -67,16 +100,15 @@ export const EventsCarousel: FC<EventsCarouselProps> = ({
     <section id="eventos" className="relative py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Agendá"
           title={title}
           description={subtitle}
           action={
             <div className="flex gap-2">
               <IconButton label="Ver anteriores" onClick={() => scrollBy(-380)}>
-                <HugeiconsIcon icon={ArrowLeft01Icon} size={17} />
+                <HugeiconsIcon icon={ArrowLeft01Icon} size={17} strokeWidth={1.8} />
               </IconButton>
               <IconButton label="Ver siguientes" onClick={() => scrollBy(380)}>
-                <HugeiconsIcon icon={ArrowRight01Icon} size={17} />
+                <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={1.8} />
               </IconButton>
             </div>
           }
@@ -93,9 +125,13 @@ export const EventsCarousel: FC<EventsCarouselProps> = ({
           }}
           onFocusCapture={() => setFocused(true)}
           onBlurCapture={() => setFocused(false)}
-          onPointerDown={() => setPaused(true)}
-          onWheel={() => setPaused(true)}
-          onTouchStart={() => setPaused(true)}
+          onPointerDown={pauseBriefly}
+          onWheel={() => {
+            if (!reduceMotion) pauseBriefly()
+          }}
+          onTouchStart={() => {
+            if (!reduceMotion) pauseBriefly()
+          }}
         >
           {loopEvents.map((event, index) => (
             <div
@@ -106,7 +142,7 @@ export const EventsCarousel: FC<EventsCarouselProps> = ({
               <EventCard
                 event={event}
                 onClick={(selected) => {
-                  setPaused(true)
+                  pauseBriefly()
                   onSelectEvent?.(selected)
                 }}
               />

@@ -1,13 +1,19 @@
-import { useState, type CSSProperties, type FC } from 'react'
+import { useState, type FC } from 'react'
+import { useNavigate, useOutletContext } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
+  ArrowDataTransferHorizontalIcon,
   ArrowRight01Icon,
+  BellIcon,
   Calendar03Icon,
   CheckmarkCircle02Icon,
+  Clock01Icon,
+  Compass01Icon,
+  EyeIcon,
   Location01Icon,
   Mail01Icon,
   QrCodeIcon,
-  SparklesIcon,
+  SmartPhone01Icon,
   Ticket01Icon,
 } from '@hugeicons/core-free-icons'
 import { placeholderEvents } from '../data/PlaceholderEvents'
@@ -17,203 +23,317 @@ import { SPONSORS } from '../data/sponsors'
 import type { Event } from '../types/event'
 import EventDetail from '../components/EventDetail'
 import EventsGrid from '../components/EventsGrid'
-import { formatEventDate, formatPrice } from '../utils/eventFormatters'
-import { Badge, Button, SectionHeading } from '../components/ui'
+import {
+  formatEventDay,
+  formatEventTime,
+  formatPrice,
+  getEventStatus,
+  statusLabel,
+} from '../utils/eventFormatters'
+import { Button, SectionHeading, cn, spotlightCardStyle } from '../components/ui'
+import HeroFluxBackground from '../components/HeroFluxBackground'
+import FaqAccordion, { type FaqItem } from '../components/FaqAccordion'
 import BlurText from '../components/reactbits/BlurText'
-import TearTicket from '../components/reactbits/TearTicket'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
-import TiltedCard from '../components/reactbits/TiltedCard'
-import CountUp from '../components/reactbits/CountUp'
-import Noise from '../components/reactbits/Noise'
+import TearTicket from '../components/reactbits/TearTicket'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useAuth } from '../context/auth'
 
 const FEATURED_EVENTS = placeholderEvents.slice(0, 6)
 
+type LayoutOutletContext = {
+  openLogin: (redirectTo?: string) => void
+}
+
 const STEPS = [
   {
-    step: '01',
-    title: 'Elegí tu fecha',
-    desc: 'Recorré la cartelera, filtrá por lo que te gusta y mirá el detalle de cada evento.',
+    number: '01',
+    icon: Compass01Icon,
+    title: 'Explorá la cartelera',
+    description:
+      'Mirá los eventos publicados y filtrá por categoría sin crear una cuenta.',
+    available: true,
+    points: [
+      'Cartelera pública con eventos activos',
+      'Filtros por música, gastronomía, teatro y más',
+      'Ficha con foto, fecha, hora y lugar',
+    ],
   },
   {
-    step: '02',
-    title: 'Comprá en dos minutos',
-    desc: 'Elegís tus entradas y recibís la confirmación en tu mail al instante.',
+    number: '02',
+    icon: EyeIcon,
+    title: 'Revisá cada fecha',
+    description:
+      'Abrí el detalle del evento y compará precio y disponibilidad antes de salir.',
+    available: true,
+    points: [
+      'Precio desde y entradas disponibles',
+      'Ubicación completa del venue',
+      'Detalle del evento en un solo lugar',
+    ],
   },
   {
-    step: '03',
-    title: 'Entrá con tu QR',
-    desc: 'Mostrás tu entrada desde el celular en la puerta y pasás sin demoras.',
+    number: '03',
+    icon: Ticket01Icon,
+    title: 'Comprá y entrá',
+    description:
+      'La compra online, el pago y la entrada digital están en desarrollo.',
+    available: false,
+    points: [
+      'Pago online y confirmación de compra',
+      'Entrada digital con QR en el celular',
+      'Transferencia y recordatorios por mail',
+    ],
+  },
+]
+
+const DIGITAL_FEATURES = [
+  {
+    icon: QrCodeIcon,
+    title: 'QR en el celular',
+    description:
+      'La entrada se abre desde el teléfono y se escanea en el acceso, sin pasar por taquilla.',
+    points: ['Acceso directo desde el celular', 'Sin impresión ni retiro físico'],
+  },
+  {
+    icon: Mail01Icon,
+    title: 'Confirmación por mail',
+    description:
+      'Al aprobarse la compra recibís el comprobante y la entrada en tu correo.',
+    points: ['Comprobante de compra', 'Copia de la entrada adjunta'],
+  },
+  {
+    icon: ArrowDataTransferHorizontalIcon,
+    title: 'Transferencia de entradas',
+    description:
+      'Pasá una entrada a otra persona desde tu cuenta sin compartir capturas.',
+    points: ['Envío a otra cuenta de Ticketo', 'Registro de la transferencia'],
+  },
+  {
+    icon: BellIcon,
+    title: 'Recordatorios',
+    description:
+      'Avisos antes del evento con horario, ubicación y datos de acceso.',
+    points: ['Aviso previo a la fecha', 'Cambios o cancelaciones del evento'],
+  },
+]
+
+const APP_POINTS = [
+  'Tus entradas en un solo lugar',
+  'Acceso rápido con QR',
+  'Avisos antes de cada evento',
+]
+
+const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: '¿Cómo puedo pagar mi entrada?',
+    answer:
+      'Definir la política de pagos: medios aceptados, cuotas, recargos y confirmación de la compra.',
+  },
+  {
+    question: '¿Cómo recibo mi entrada?',
+    answer:
+      'Definir la política de envío: por mail, en la app o en un portal, y los plazos de entrega.',
+  },
+  {
+    question: '¿Puedo devolver o cambiar una entrada?',
+    answer:
+      'Definir la política de devoluciones, cambios y reembolsos, incluyendo plazos y condiciones.',
+  },
+  {
+    question: '¿Cómo se accede al evento?',
+    answer:
+      'Definir la política de acceso: QR, documento, acreditación y horarios de ingreso.',
   },
 ]
 
 const HomePage: FC = () => {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+  const compactTicket = useMediaQuery('(max-width: 639px)')
+  const extraCompactTicket = useMediaQuery('(max-width: 399px)')
   const mainEvent = placeholderEvents[0]
+  const mainStatus = getEventStatus(mainEvent)
+  const mainAvailable = mainStatus === 'disponible'
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const { openLogin } = useOutletContext<LayoutOutletContext>()
 
   const handleSelectEvent = (event: Event) => setSelectedEvent(event)
+
+  const handleBuy = () => {
+    setSelectedEvent(null)
+    if (user) {
+      navigate('/panel')
+      return
+    }
+    openLogin('/panel')
+  }
 
   return (
     <div className="overflow-hidden">
       {/* Hero */}
-      <section className="relative border-b border-line/70 pt-10 pb-16 sm:pt-14 lg:pt-20 lg:pb-24">
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-40 -left-32 h-[32rem] w-[32rem] rounded-full bg-berry/25 blur-[130px]" />
-          <div className="absolute top-1/3 -right-24 h-[26rem] w-[26rem] rounded-full bg-gold/10 blur-[120px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-        </div>
-        <Noise opacity={0.07} size={0.9} blendMode="overlay" className="opacity-70" />
+      <section className="relative isolate overflow-hidden border-b border-line">
+        <HeroFluxBackground />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-          <div className="lg:col-span-7">
-            <Badge tone="gold" className="mb-6">
-              <HugeiconsIcon icon={SparklesIcon} size={13} />
-              Agenda 2027 · Rosario y alrededores
-            </Badge>
+        <div className="relative z-10 mx-auto flex max-w-7xl items-center px-4 py-14 sm:px-6 sm:py-20 lg:min-h-[calc(100svh-4.25rem)] lg:px-8 lg:py-24">
+          <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-7">
+              <h1 className="max-w-4xl text-[clamp(2.75rem,7.4vw,6.25rem)] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance text-fg">
+                <BlurText
+                  text="Entradas para lo que pasa."
+                  animateBy="words"
+                  direction="bottom"
+                  delay={90}
+                  trigger="load"
+                  blur={8}
+                  className="justify-start text-[clamp(2.75rem,7.4vw,6.25rem)] leading-[0.94] font-extrabold tracking-[-0.045em] text-fg"
+                />
+              </h1>
 
-            <h1 className="font-display text-5xl leading-[0.96] font-extrabold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
-              <BlurText
-                text="La noche empieza"
-                animateBy="words"
-                direction="bottom"
-                delay={140}
-                trigger="load"
-                blur={8}
-                className="justify-start font-display text-5xl leading-[0.96] font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-7xl"
-              />
-              <span className="mt-1 block font-serif text-[1.12em] leading-[0.9] font-normal tracking-tight text-gold italic">
-                cuando vos decís.
-              </span>
-            </h1>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-fg/70 sm:mt-7 sm:text-lg">
+                Recitales, festivales, teatro y ferias en un solo lugar. Encontrá
+                tu próxima salida y mirá el detalle de cada fecha.
+              </p>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Recitales, festivales, teatro y ferias en un solo lugar. Comprá tu
-              entrada online y llevala siempre en el celular.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href="#eventos"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-berry px-6 text-sm font-semibold text-cream shadow-glow transition-colors hover:bg-berry-dark"
-              >
-                Explorar eventos
-                <HugeiconsIcon icon={ArrowRight01Icon} size={17} />
-              </a>
-              <a
-                href="#como-funciona"
-                className="inline-flex h-12 items-center rounded-full border border-line bg-elevated/60 px-6 text-sm font-semibold text-cream transition-colors hover:border-gold/50 hover:text-gold"
-              >
-                Cómo funciona
-              </a>
+              <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-10">
+                <a
+                  href="#eventos"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-violet-deep px-6 text-sm font-semibold text-fg shadow-glow transition-colors hover:bg-violet-mid"
+                >
+                  Explorar eventos
+                  <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={1.8} />
+                </a>
+                <a
+                  href="#como-funciona"
+                  className="inline-flex h-12 items-center rounded-full border border-line bg-surface/70 px-6 text-sm font-semibold text-fg backdrop-blur-sm transition-colors hover:border-aqua-accent/60 hover:text-aqua-accent"
+                >
+                  Cómo funciona
+                </a>
+              </div>
             </div>
 
-            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-line/60 pt-7">
-              <div>
-                <dt className="text-[10px] font-semibold tracking-widest text-muted uppercase">
-                  Eventos activos
-                </dt>
-                <dd className="mt-0.5 font-display text-3xl font-bold text-cream">
-                  <CountUp to={120} suffix="+" duration={1.8} />
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[10px] font-semibold tracking-widest text-muted uppercase">
-                  Venues aliados
-                </dt>
-                <dd className="mt-0.5 font-display text-3xl font-bold text-cream">
-                  <CountUp to={38} duration={1.8} />
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[10px] font-semibold tracking-widest text-muted uppercase">
-                  Entradas emitidas
-                </dt>
-                <dd className="mt-0.5 font-display text-3xl font-bold text-cream">
-                  <CountUp to={12} suffix="k" duration={1.8} />
-                </dd>
-              </div>
-            </dl>
-          </div>
+            <div className="flex justify-center lg:col-span-5 lg:justify-end">
+              <div className="relative w-full max-w-[460px]">
+                <div className="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(94,96,206,0.28),rgba(78,168,222,0.12)_45%,transparent_72%)] blur-2xl" />
+                <TearTicket
+                  width={extraCompactTicket ? 330 : compactTicket ? 360 : 460}
+                  height={extraCompactTicket ? 304 : compactTicket ? 320 : 340}
+                  stubSize={extraCompactTicket ? 82 : compactTicket ? 86 : 112}
+                  radius={24}
+                  rotate={3}
+                  border
+                  borderColor="rgba(255,255,255,0.18)"
+                  background="#111111"
+                  color="#f5f5f5"
+                  stubBackground="linear-gradient(160deg, #7400b8 0%, #5e60ce 52%, #4ea8de 100%)"
+                  image={mainEvent.image}
+                  imageAlt={mainEvent.title}
+                  scrim
+                  ariaLabel="Desprender el talón de la entrada destacada"
+                  stub={
+                    <div className="flex h-full flex-col items-center justify-center gap-1.5 px-2 text-center text-fg">
+                      <HugeiconsIcon icon={Ticket01Icon} size={22} strokeWidth={1.8} />
+                      <span className="text-[9px] font-bold tracking-[0.22em] uppercase">
+                        Admit one
+                      </span>
+                      <span className="text-base font-extrabold tracking-tight">
+                        Ticketo
+                      </span>
+                      <span className="font-mono text-[9px] tracking-[0.16em] text-fg/80">
+                        #EV-001
+                      </span>
+                    </div>
+                  }
+                >
+                  <div className="flex h-full flex-col justify-end p-5">
+                    <p className="text-[10px] font-bold tracking-[0.16em] text-aqua-accent uppercase">
+                      Evento destacado · {mainEvent.category || 'Otros'}
+                    </p>
+                    <h2 className="mt-1.5 line-clamp-2 text-[1.35rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-fg">
+                      {mainEvent.title}
+                    </h2>
 
-          <div className="flex justify-center lg:col-span-5">
-            <div className="relative w-full max-w-[460px]">
-              <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-berry/20 via-transparent to-gold/10 blur-2xl" />
-              <TearTicket
-                width={460}
-                height={280}
-                stubSize={118}
-                radius={20}
-                border
-                borderColor="rgba(242,178,99,0.35)"
-                background="#160d1b"
-                color="#f7f0e4"
-                stubBackground="#e11d5b"
-                image={mainEvent.image}
-                imageAlt={mainEvent.title}
-                scrim
-                ariaLabel="Rasgar el talón de la entrada destacada"
-                stub={
-                  <div className="flex h-full flex-col items-center justify-center gap-2 px-3 text-center text-cream">
-                    <HugeiconsIcon icon={Ticket01Icon} size={22} />
-                    <span className="text-[10px] font-bold tracking-[0.2em] uppercase">
-                      Admit one
-                    </span>
-                    <span className="font-serif text-lg italic">TICKETO</span>
-                    <span className="font-mono text-[9px] tracking-widest opacity-80">
-                      #EVH-001
-                    </span>
+                    <div className="mt-2.5 space-y-1 text-xs text-fg/80">
+                      <p className="flex items-center gap-1.5">
+                        <HugeiconsIcon
+                          icon={Calendar03Icon}
+                          size={14}
+                          strokeWidth={1.8}
+                          className="shrink-0 text-cyan-accent"
+                        />
+                        <span>{formatEventDay(mainEvent.date)}</span>
+                        <span aria-hidden="true" className="text-fg/35">·</span>
+                        <HugeiconsIcon
+                          icon={Clock01Icon}
+                          size={14}
+                          strokeWidth={1.8}
+                          className="shrink-0 text-cyan-accent"
+                        />
+                        <span>{formatEventTime(mainEvent.date)} hs</span>
+                      </p>
+                      <p className="flex items-center gap-1.5">
+                        <HugeiconsIcon
+                          icon={Location01Icon}
+                          size={14}
+                          strokeWidth={1.8}
+                          className="shrink-0 text-cyan-accent"
+                        />
+                        <span className="line-clamp-1">{mainEvent.location}</span>
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex items-end justify-between gap-3 border-t border-fg/10 pt-3.5">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold tracking-[0.14em] text-fg/60 uppercase">
+                          Desde
+                        </p>
+                        <p className="text-2xl leading-tight font-extrabold tracking-[-0.03em] text-fg">
+                          {formatPrice(mainEvent.price)}
+                        </p>
+                        <p
+                          className={
+                            mainAvailable
+                              ? 'text-[11px] font-semibold text-mint-accent'
+                              : 'text-[11px] font-semibold text-fg/60'
+                          }
+                        >
+                          {mainAvailable
+                            ? `${mainEvent.availableTickets} disponibles`
+                            : statusLabel(mainStatus)}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          if (mainAvailable) handleBuy()
+                          else handleSelectEvent(mainEvent)
+                        }}
+                        className="shrink-0"
+                      >
+                        {mainAvailable ? 'Comprar' : 'Ver detalle'}
+                        <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={1.8} />
+                      </Button>
+                    </div>
                   </div>
-                }
-              >
-                <div className="flex h-full flex-col justify-end p-5">
-                  <span className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/45 bg-ink/75 px-2.5 py-1 text-[10px] font-bold tracking-widest text-gold uppercase backdrop-blur-sm">
-                    Evento destacado
-                  </span>
-                  <h2 className="font-display text-2xl leading-tight font-bold text-cream">
-                    {mainEvent.title}
-                  </h2>
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-cream/85">
-                    <HugeiconsIcon icon={Calendar03Icon} size={14} />
-                    {formatEventDate(mainEvent.date)}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-cream/85">
-                    <HugeiconsIcon icon={Location01Icon} size={14} />
-                    {mainEvent.location.split(',')[0]}
-                  </p>
-                  <p className="mt-3 font-display text-xl font-bold text-gold">
-                    {formatPrice(mainEvent.price)}
-                  </p>
-                </div>
-              </TearTicket>
-              <p className="mt-4 text-center text-xs text-muted/80">
-                Arrastrá el talón para desprenderlo ✦
-              </p>
+                </TearTicket>
+                <p className="mt-5 text-center text-xs text-fg/55">
+                  Arrastrá el talón para desprender la entrada.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Ticker editorial */}
-      <div className="border-b border-line/70 bg-berry py-3 text-cream">
-        <div className="flex overflow-hidden whitespace-nowrap">
-          <div className="animate-marquee flex shrink-0 items-center gap-8 pr-8 font-display text-sm font-semibold tracking-widest uppercase">
-            {Array.from({ length: 2 }).flatMap((_, copy) =>
-              ['Recitales', 'Festivales', 'Teatro', 'Ferias', 'Stand up', 'Electrónica', 'Comunidad'].map(
-                (item) => (
-                  <span key={`${copy}-${item}`} className="flex items-center gap-8">
-                    {item}
-                    <span aria-hidden="true" className="text-gold">✦</span>
-                  </span>
-                ),
-              ),
-            )}
-          </div>
-        </div>
-      </div>
-
       <EventsCarousel events={FEATURED_EVENTS} onSelectEvent={handleSelectEvent} />
 
       {selectedEvent ? (
-        <EventDetail event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+        <EventDetail
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          onBuy={handleBuy}
+        />
       ) : null}
 
       <EventsGrid onSelectEvent={handleSelectEvent} />
@@ -221,120 +341,242 @@ const HomePage: FC = () => {
       {/* Cómo funciona */}
       <section
         id="como-funciona"
-        className="relative border-y border-line/70 bg-surface/70 py-16 sm:py-20"
+        className="relative border-y border-line bg-surface/40 py-16 sm:py-20"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(94,96,206,0.12),transparent_58%)]" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Simple y seguro"
-            title="Así funciona"
-            description="De la cartelera a la puerta del evento, sin vueltas."
+            title="Cómo funciona"
+            description="Lo que ya podés hacer hoy en Ticketo y lo que viene en camino, paso a paso."
           />
 
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {STEPS.map((item) => (
-              <SpotlightCard
-                key={item.step}
-                theme="dark"
-                spotlightColor="#f2b263"
-                intensity={0.16}
-                borderGlow={0.45}
-                className="!rounded-2xl !p-6"
-                style={
-                  {
-                    '--spotlight-card-surface': '#160d1b',
-                    '--spotlight-card-border': '#3a2942',
-                    '--spotlight-card-shadow': 'none',
-                  } as CSSProperties
-                }
-              >
-                <span className="font-serif text-4xl text-gold italic">{item.step}</span>
-                <h3 className="mt-4 font-display text-xl font-bold text-cream">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{item.desc}</p>
-              </SpotlightCard>
-            ))}
+            {STEPS.map((item) => {
+              const Icon = item.icon
+              return (
+                <SpotlightCard
+                  key={item.number}
+                  theme="dark"
+                  spotlightColor={item.available ? '#4ea8de' : '#6930c3'}
+                  intensity={0.11}
+                  borderGlow={0.55}
+                  spotlightSize={300}
+                  softness={0.8}
+                  className="h-full rounded-2xl! p-0!"
+                  style={spotlightCardStyle}
+                >
+                  <article className="flex h-full flex-col p-5 sm:p-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-ink text-cyan-accent">
+                        <HugeiconsIcon icon={Icon} size={20} strokeWidth={1.8} />
+                      </span>
+                      <span className="font-mono text-xs tracking-[0.2em] text-fg/35">
+                        {item.number}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 text-xl font-bold tracking-[-0.02em] text-fg">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
+                      {item.description}
+                    </p>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
+                      {item.points.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2.5 text-[13px] leading-snug text-fg/75"
+                        >
+                          <HugeiconsIcon
+                            icon={item.available ? CheckmarkCircle02Icon : Clock01Icon}
+                            size={16}
+                            strokeWidth={1.8}
+                            className={cn(
+                              'mt-0.5 shrink-0',
+                              item.available ? 'text-mint-accent' : 'text-aqua-accent',
+                            )}
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-auto pt-5">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] uppercase',
+                          item.available
+                            ? 'border-mint-accent/30 bg-mint-accent/10 text-mint-accent'
+                            : 'border-aqua-accent/30 bg-aqua-accent/10 text-aqua-accent',
+                        )}
+                      >
+                        <HugeiconsIcon
+                          icon={item.available ? CheckmarkCircle02Icon : Clock01Icon}
+                          size={14}
+                          strokeWidth={1.8}
+                        />
+                        {item.available ? 'Disponible' : 'Próximamente'}
+                      </span>
+                    </div>
+                  </article>
+                </SpotlightCard>
+              )
+            })}
           </div>
         </div>
       </section>
 
-      {/* Banner app */}
-      <section id="app" className="py-16 sm:py-20">
+      {/* Entrada digital */}
+      <section id="entrada-digital" className="relative py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] border border-line bg-gradient-to-br from-elevated via-surface to-berry-dark/30 p-7 sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:p-14">
-            <div>
-              <Badge tone="mint" className="mb-4">
-                <HugeiconsIcon icon={Mail01Icon} size={13} />
-                Tu entrada, siempre a mano
-              </Badge>
-              <h2 className="font-display text-4xl leading-[1.02] font-bold tracking-tight sm:text-5xl">
-                Compraste, te llegó al mail.
-                <span className="block font-serif font-normal text-gold italic">
-                  Y también al celular.
-                </span>
-              </h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-                Guardá tu QR en el teléfono y mostralo en la puerta. Sin
-                imprimir, sin filas, sin buscar mails a las apuradas.
-              </p>
+          <SectionHeading
+            title="Tu entrada digital"
+            description="Estamos terminando el flujo de compra. Estas son las funciones que se van a habilitar cuando esté listo."
+          />
 
-              <ul className="mt-6 grid gap-2.5 text-sm text-cream/90 sm:grid-cols-2">
-                {[
-                  'QR dinámico en cada entrada',
-                  'Confirmación instantánea por mail',
-                  'Transferí entradas a amigos',
-                  'Recordatorios antes del evento',
-                ].map((feature) => (
-                  <li key={feature} className="flex items-center gap-2">
-                    <HugeiconsIcon icon={CheckmarkCircle02Icon} size={17} className="shrink-0 text-mint" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
+          <div className="mt-10 grid gap-5 lg:grid-cols-12">
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
+              {DIGITAL_FEATURES.map((feature) => {
+                const Icon = feature.icon
+                return (
+                  <SpotlightCard
+                    key={feature.title}
+                    theme="dark"
+                    spotlightColor="#5e60ce"
+                    intensity={0.11}
+                    borderGlow={0.55}
+                    spotlightSize={280}
+                    softness={0.8}
+                    className="h-full rounded-2xl! p-0!"
+                    style={spotlightCardStyle}
+                  >
+                    <article className="flex h-full flex-col p-5 sm:p-6">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-ink text-cyan-accent">
+                          <HugeiconsIcon icon={Icon} size={20} strokeWidth={1.8} />
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-muted uppercase">
+                          <HugeiconsIcon icon={Clock01Icon} size={14} strokeWidth={1.8} />
+                          Próximamente
+                        </span>
+                      </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button variant="secondary" type="button" disabled>
-                  Próximamente en Google Play
-                </Button>
-                <Button variant="ghost" type="button" disabled>
-                  Próximamente en App Store
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex justify-center">
-              <TiltedCard
-                imageSrc="/images/events/event-11.webp"
-                altText="Festival de música electrónica"
-                containerHeight={390}
-                containerWidth={310}
-                imageHeight={390}
-                imageWidth={310}
-                scaleOnHover={1.03}
-                rotateAmplitude={7}
-                showTooltip={false}
-                displayOverlayContent
-                overlayContent={
-                  <div className="flex h-full w-full flex-col justify-between p-5">
-                    <div className="flex items-center justify-between">
-                      <Badge tone="gold">TICKETO PASS</Badge>
-                      <span className="rounded-full bg-berry px-2.5 py-1 font-mono text-[10px] font-bold text-cream">
-                        #0042
-                      </span>
-                    </div>
-                    <div className="mx-auto grid size-32 place-items-center rounded-2xl bg-cream p-3 text-ink shadow-card">
-                      <HugeiconsIcon icon={QrCodeIcon} size={100} strokeWidth={1.4} />
-                    </div>
-                    <div className="rounded-xl bg-ink/70 p-3 backdrop-blur-md">
-                      <p className="text-[10px] tracking-widest text-gold uppercase">
-                        Festival electrónico del sur
+                      <h3 className="mt-5 text-lg font-bold tracking-[-0.02em] text-fg">
+                        {feature.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {feature.description}
                       </p>
-                      <p className="mt-0.5 text-xs text-cream/85">Sáb 14 · 22:00 · Predio Costanera</p>
-                    </div>
-                  </div>
-                }
-              />
+
+                      <ul className="mt-auto space-y-2 border-t border-line pt-4">
+                        {feature.points.map((point) => (
+                          <li
+                            key={point}
+                            className="flex items-start gap-2 text-xs leading-snug text-fg/70"
+                          >
+                            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-aqua-accent/80" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  </SpotlightCard>
+                )
+              })}
             </div>
+
+            <SpotlightCard
+              theme="dark"
+              spotlightColor="#80ffdb"
+              intensity={0.12}
+              borderGlow={0.6}
+              spotlightSize={340}
+              softness={0.8}
+              className="rounded-2xl! p-0! lg:col-span-4"
+              style={spotlightCardStyle}
+            >
+              <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgba(86,207,225,0.12),transparent_55%)] p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-ink text-cyan-accent">
+                    <HugeiconsIcon icon={SmartPhone01Icon} size={20} strokeWidth={1.8} />
+                  </span>
+                  <span className="text-[10px] font-bold tracking-[0.16em] text-aqua-accent uppercase">
+                    App Ticketo
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-2xl leading-tight font-bold tracking-[-0.03em] text-fg">
+                  Tus entradas, siempre a mano.
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  Estamos trabajando en la app para reunir tus entradas,
+                  transferencias y recordatorios en el celular.
+                </p>
+
+                <ul className="mt-5 space-y-2.5">
+                  {APP_POINTS.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-2.5 text-[13px] leading-snug text-fg/75"
+                    >
+                      <HugeiconsIcon
+                        icon={CheckmarkCircle02Icon}
+                        size={16}
+                        strokeWidth={1.8}
+                        className="mt-0.5 shrink-0 text-mint-accent"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-auto pt-6">
+                  <div className="border-t border-line pt-5">
+                    <p className="text-[10px] font-bold tracking-[0.18em] text-muted uppercase">
+                      Próximamente en
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                      <div className="inline-flex h-14 items-center gap-2.5 rounded-xl border border-line bg-ink/80 px-3">
+                        <img
+                          src="/brands/appstore.svg"
+                          alt="App Store"
+                          loading="lazy"
+                          decoding="async"
+                          className="h-12 w-12 object-cover"
+                        />
+                        <span className="text-xs font-semibold text-fg">App Store</span>
+                      </div>
+                      <div className="inline-flex h-14 items-center rounded-xl border border-line bg-ink/80 px-3">
+                        <img
+                          src="/brands/google.svg"
+                          alt="Google Play"
+                          loading="lazy"
+                          decoding="async"
+                          className="h-10 w-36 object-cover"
+                        />
+                      </div>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-muted">
+                      La descarga se va a habilitar junto con la compra online.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </SpotlightCard>
+          </div>
+        </div>
+      </section>
+
+      {/* Preguntas frecuentes */}
+      <section id="preguntas-frecuentes" className="pb-16 sm:pb-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            title="Preguntas frecuentes"
+            description="Las políticas están pendientes de definición; cada respuesta muestra el TODO correspondiente."
+          />
+          <div className="mt-8">
+            <FaqAccordion items={FAQ_ITEMS} />
           </div>
         </div>
       </section>

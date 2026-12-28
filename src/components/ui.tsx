@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type InputHTMLAttributes,
   type ReactNode,
 } from 'react'
@@ -14,15 +15,21 @@ import { Cancel01Icon, ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons'
 export const cn = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(' ')
 
+export const spotlightCardStyle: CSSProperties = {
+  '--spotlight-card-surface': '#111111',
+  '--spotlight-card-border': 'rgba(255, 255, 255, 0.08)',
+  '--spotlight-card-shadow': 'none',
+} as CSSProperties
+
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-berry text-cream shadow-glow hover:bg-berry-dark active:translate-y-px',
+    'bg-violet-deep text-fg hover:bg-violet-mid active:translate-y-px',
   secondary:
-    'border border-line bg-elevated text-cream hover:border-gold/60 hover:text-gold',
-  ghost: 'text-muted hover:bg-elevated hover:text-cream',
+    'border border-line bg-surface text-fg hover:border-aqua-accent/60 hover:text-aqua-accent',
+  ghost: 'text-muted hover:bg-elevated hover:text-fg',
   danger:
     'border border-danger/35 bg-danger/10 text-danger hover:bg-danger/20',
 }
@@ -47,7 +54,7 @@ export const Button = ({
 }: ButtonProps) => (
   <button
     className={cn(
-      'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold tracking-tight transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-55',
+      'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold tracking-tight transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55',
       BUTTON_VARIANTS[variant],
       BUTTON_SIZES[size],
       className,
@@ -69,7 +76,7 @@ export const IconButton = ({
     aria-label={label}
     title={label}
     className={cn(
-      'inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-line/80 bg-elevated/70 text-muted transition-colors hover:border-gold/50 hover:text-cream',
+      'inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-aqua-accent/50 hover:text-fg',
       className,
     )}
     {...props}
@@ -89,9 +96,9 @@ export const Badge = ({
 }) => {
   const tones = {
     neutral: 'border-line bg-elevated text-muted',
-    berry: 'border-berry/40 bg-berry/12 text-berry',
-    mint: 'border-mint/35 bg-mint/10 text-mint',
-    gold: 'border-gold/35 bg-gold/10 text-gold',
+    berry: 'border-violet-deep/60 bg-violet-deep/20 text-fg',
+    mint: 'border-mint-accent/35 bg-mint-accent/10 text-mint-accent',
+    gold: 'border-aqua-accent/35 bg-aqua-accent/10 text-aqua-accent',
     danger: 'border-danger/35 bg-danger/10 text-danger',
   }
   return (
@@ -108,7 +115,7 @@ export const Badge = ({
 }
 
 export const fieldClass =
-  'w-full rounded-xl border border-line bg-ink/70 px-3.5 py-3 text-sm text-cream placeholder:text-muted/55 transition-colors hover:border-line focus:border-gold/70 focus:outline-none aria-[invalid=true]:border-danger/70'
+  'w-full rounded-xl border border-line bg-ink/70 px-3.5 py-3 text-sm text-fg placeholder:text-muted/55 transition-colors hover:border-fg/15 focus:border-cyan-accent focus:outline-none aria-[invalid=true]:border-danger/70'
 
 export const Field = ({
   label,
@@ -179,7 +186,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
           aria-pressed={visible}
           onClick={() => setVisible((value) => !value)}
-          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-cream"
+          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-fg"
         >
           <HugeiconsIcon
             icon={visible ? ViewOffIcon : ViewIcon}
@@ -231,15 +238,17 @@ export const Modal = ({
         if (event.target === event.currentTarget) onClose()
       }}
       className={cn(
-        'm-auto max-h-[92dvh] w-[min(28rem,92vw)] overflow-y-auto rounded-3xl border border-line bg-surface p-0 text-cream shadow-card backdrop:bg-ink/80 backdrop:backdrop-blur-md',
+        'm-auto max-h-[92dvh] w-[min(28rem,92vw)] overflow-y-auto rounded-3xl border border-line bg-surface p-0 text-fg shadow-card backdrop:bg-ink/85 backdrop:backdrop-blur-md',
         className,
       )}
     >
       <div className="relative p-6 sm:p-7">
         <div className="mb-6 flex items-start justify-between gap-4 pr-2">
           <div>
-            <span className="font-serif text-sm text-gold italic">TICKETO</span>
-            <h2 id={titleId} className="mt-0.5 font-display text-2xl font-bold tracking-tight">
+            <span className="text-[11px] font-bold tracking-[0.18em] text-muted uppercase">
+              Ticketo
+            </span>
+            <h2 id={titleId} className="mt-1 font-display text-2xl font-bold tracking-tight">
               {title}
             </h2>
             {description ? (
@@ -251,7 +260,7 @@ export const Modal = ({
             onClick={onClose}
             className="shrink-0 border-transparent bg-transparent"
           >
-            <HugeiconsIcon icon={Cancel01Icon} size={17} strokeWidth={2} />
+            <HugeiconsIcon icon={Cancel01Icon} size={17} strokeWidth={1.8} />
           </IconButton>
         </div>
         {children}
@@ -281,9 +290,11 @@ export const SectionHeading = ({
   >
     <div className={cn('max-w-2xl', align === 'center' && 'mx-auto')}>
       {eyebrow ? (
-        <span className="font-serif text-base text-gold italic">{eyebrow}</span>
+        <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-aqua-accent uppercase">
+          {eyebrow}
+        </p>
       ) : null}
-      <h2 className="mt-1 font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-4xl">
+      <h2 className="font-display text-3xl leading-[1.08] font-bold tracking-[-0.03em] text-balance text-fg sm:text-4xl">
         {title}
       </h2>
       {description ? (

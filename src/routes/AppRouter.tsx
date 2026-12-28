@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router"
 import Layout from "../components/Layout"
 import Home from "../pages/Home"
+import Panel from "../pages/Panel"
 import Page404 from "../pages/page404"
 import Admin from "../pages/Admin"
 import { ProtectedRoute } from "../components/ProtectedRoute"
@@ -10,6 +11,14 @@ export const AppRouter = () => {
     <Routes>
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
+        <Route
+          path="panel"
+          element={
+            <ProtectedRoute allowedRoles={['cliente', 'organizador', 'superAdmin']}>
+              <Panel />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="admin"
           element={

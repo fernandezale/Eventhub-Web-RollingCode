@@ -23,4 +23,5 @@ export interface Event {
 export interface Sponsor {
   name: string
   category: string
+  logo?: string
 }

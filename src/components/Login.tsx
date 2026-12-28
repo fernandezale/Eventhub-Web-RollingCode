@@ -52,7 +52,7 @@ const Login = ({ onClose, onSubmit, onRegister, notice }: LoginProps) => {
           role="status"
           className="mb-5 flex items-start gap-2 rounded-xl border border-mint/30 bg-mint/10 px-3.5 py-3 text-sm text-mint"
         >
-          <HugeiconsIcon icon={InformationCircleIcon} size={17} className="mt-0.5 shrink-0" />
+          <HugeiconsIcon icon={InformationCircleIcon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0" />
           {notice}
         </p>
       ) : null}
@@ -98,16 +98,16 @@ const Login = ({ onClose, onSubmit, onRegister, notice }: LoginProps) => {
 
         <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
           {isSubmitting ? 'Ingresando…' : 'Ingresar'}
-          {!isSubmitting ? <HugeiconsIcon icon={ArrowRight01Icon} size={17} /> : null}
+          {!isSubmitting ? <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={1.8} /> : null}
         </Button>
       </form>
 
-      <div className="mt-5 border-t border-line/70 pt-5 text-center text-sm text-muted">
+      <div className="mt-5 border-t border-line pt-5 text-center text-sm text-muted">
         ¿Primera vez por acá?{' '}
         <button
           type="button"
           onClick={() => onRegister?.()}
-          className="cursor-pointer font-semibold text-gold underline-offset-4 hover:underline"
+          className="cursor-pointer font-semibold text-aqua-accent underline-offset-4 hover:underline"
         >
           Creá tu cuenta
         </button>

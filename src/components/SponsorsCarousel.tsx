@@ -1,49 +1,69 @@
 import type { FC } from 'react'
 import type { Sponsor } from '../types/event'
-import LogoLoop from './reactbits/LogoLoop'
+import LogoLoop, { type LogoItem } from './reactbits/LogoLoop'
+import { SectionHeading, cn } from './ui'
 
 interface SponsorsCarouselProps {
   sponsors: Sponsor[]
 }
 
+const SLOT_CLASS = 'flex h-16 w-56 shrink-0 items-center justify-center'
+
 const SponsorsCarousel: FC<SponsorsCarouselProps> = ({ sponsors }) => {
-  const logos = sponsors.map((sponsor) => ({
-    node: (
-      <div className="flex min-w-44 flex-col items-center justify-center px-4 text-center">
-        <span className="font-display text-xl font-extrabold tracking-tight text-cream">
-          {sponsor.name}
-        </span>
-        <span className="mt-0.5 text-[10px] font-semibold tracking-[0.2em] text-muted uppercase">
-          {sponsor.category}
-        </span>
-      </div>
-    ),
-    ariaLabel: sponsor.name,
-  }))
+  const logos: LogoItem[] = sponsors.map((sponsor) =>
+    sponsor.logo
+      ? {
+          node: (
+            <span className={SLOT_CLASS}>
+              <img
+                src={sponsor.logo}
+                alt={sponsor.name}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="h-14 w-auto max-w-full object-contain"
+              />
+            </span>
+          ),
+          ariaLabel: sponsor.name,
+        }
+      : {
+          node: (
+            <span
+              className={cn(
+                SLOT_CLASS,
+                'text-center text-base leading-tight font-extrabold tracking-[0.12em] text-aqua-accent/85 uppercase sm:text-lg',
+              )}
+            >
+              {sponsor.name}
+            </span>
+          ),
+          ariaLabel: sponsor.name,
+        },
+  )
 
   return (
-    <section className="border-t border-line/70 py-16">
-      <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <span className="font-serif text-base text-gold italic">Nos acompañan</span>
-        <h2 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Marcas que hacen la escena
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-muted">
-          Bebidas, venues y marcas que acompañan cada fecha.
-        </p>
+    <section className="border-t border-line py-16 sm:py-20" aria-label="Marcas y venues">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          align="center"
+          title="Marcas y venues"
+          description="Las marcas y espacios que acompañan la cartelera de Ticketo."
+        />
       </div>
 
-      <div className="mt-9">
+      <div className="mt-10">
         <LogoLoop
           logos={logos}
-          speed={45}
-          gap={28}
-          logoHeight={64}
+          speed={38}
+          gap={48}
+          logoHeight={56}
           fadeOut
-          fadeOutColor="#0c0710"
+          fadeOutWidth={0.13}
+          fadeOutColor="#0a0a0a"
           pauseOnHover
-          scaleOnHover
-          ariaLabel="Sponsors de TICKETO"
+          scaleOnHover={false}
+          ariaLabel="Marcas y venues de Ticketo"
         />
       </div>
     </section>

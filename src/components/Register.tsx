@@ -134,7 +134,7 @@ const Register = ({ onClose, onSubmit, onLogin }: RegisterProps) => {
         </Field>
 
         {password.length > 0 ? (
-          <ul className="-mt-1 grid gap-1.5 rounded-xl border border-line/70 bg-ink/50 p-3 sm:grid-cols-3">
+          <ul className="-mt-1 grid gap-1.5 rounded-xl border border-line bg-ink/50 p-3 sm:grid-cols-3">
             {PASSWORD_RULES.map((rule) => {
               const ok = rule.test(password)
               return (
@@ -181,14 +181,14 @@ const Register = ({ onClose, onSubmit, onLogin }: RegisterProps) => {
           <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
             <input
               type="checkbox"
-              className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--color-berry)]"
+              className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--color-cyan-accent)]"
               {...register('acceptTerms', {
                 required: 'Tenés que aceptar los términos para crear tu cuenta.',
               })}
             />
             <span>
-              Acepto los <span className="text-cream underline underline-offset-2">términos y condiciones</span>{' '}
-              y la <span className="text-cream underline underline-offset-2">política de privacidad</span> de TICKETO.
+              Acepto los <span className="text-fg underline underline-offset-2">términos y condiciones</span>{' '}
+              y la <span className="text-fg underline underline-offset-2">política de privacidad</span> de Ticketo.
             </span>
           </label>
           {errors.acceptTerms?.message ? (
@@ -213,21 +213,21 @@ const Register = ({ onClose, onSubmit, onLogin }: RegisterProps) => {
           ) : (
             <>
               Crear cuenta
-              <HugeiconsIcon icon={ArrowRight01Icon} size={17} />
+              <HugeiconsIcon icon={ArrowRight01Icon} size={17} strokeWidth={1.8} />
             </>
           )}
         </Button>
       </form>
 
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/70 pt-5 text-sm text-muted">
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={15} className="text-mint" />
+          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={15} strokeWidth={1.8} className="text-mint-accent" />
           Te mandamos un código al mail
         </span>
         <button
           type="button"
           onClick={() => onLogin?.()}
-          className="cursor-pointer font-semibold text-gold underline-offset-4 hover:underline"
+          className="cursor-pointer font-semibold text-aqua-accent underline-offset-4 hover:underline"
         >
           Ya tengo cuenta
         </button>

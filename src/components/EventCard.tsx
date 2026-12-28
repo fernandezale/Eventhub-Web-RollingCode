@@ -1,8 +1,20 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar03Icon, Location01Icon } from '@hugeicons/core-free-icons'
+import {
+  ArrowRight01Icon,
+  Calendar03Icon,
+  Clock01Icon,
+  Location01Icon,
+} from '@hugeicons/core-free-icons'
 import type { Event } from '../types/event'
-import { formatEventDate, formatPrice, getEventStatus, statusLabel } from '../utils/eventFormatters'
-import GlareHover from './reactbits/GlareHover'
+import {
+  formatEventDay,
+  formatEventTime,
+  formatPrice,
+  getEventStatus,
+  statusLabel,
+} from '../utils/eventFormatters'
+import SpotlightCard from './reactbits/SpotlightCard'
+import { cn, spotlightCardStyle } from './ui'
 
 export type EventCardProps = {
   event: Event
@@ -10,86 +22,129 @@ export type EventCardProps = {
 }
 
 const statusTone = {
-  disponible: 'border-mint/35 bg-mint/12 text-mint',
-  agotado: 'border-line bg-ink/70 text-muted',
-  cancelado: 'border-danger/35 bg-danger/12 text-danger',
+  disponible: 'border-mint-accent/35 bg-ink/85 text-mint-accent',
+  agotado: 'border-line bg-ink/85 text-muted',
+  cancelado: 'border-danger/35 bg-ink/85 text-danger',
 }
 
 const EventCard = ({ event, onClick }: EventCardProps) => {
   const status = getEventStatus(event)
-  const soldOut = status !== 'disponible'
 
   return (
-    <GlareHover
-      width="100%"
-      height="100%"
-      background="transparent"
-      borderColor="transparent"
-      borderRadius="1.25rem"
-      glareColor="#f2b263"
-      glareOpacity={0.22}
-      glareSize={320}
-      variant="streak"
-      className="!block h-full w-full"
+    <SpotlightCard
+      theme="dark"
+      spotlightColor="#56cfe1"
+      intensity={0.12}
+      borderGlow={0.65}
+      spotlightSize={300}
+      softness={0.8}
+      proximity={120}
+      className="h-full! rounded-2xl! p-0!"
+      style={spotlightCardStyle}
     >
       <button
         type="button"
         onClick={() => onClick?.(event)}
-        className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[1.25rem] border border-line/90 bg-surface text-left transition-colors duration-300 hover:border-gold/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-surface text-left"
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-elevated">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-elevated">
           {event.image ? (
             <img
               src={event.image}
               alt={event.title}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="grid h-full place-items-center text-sm text-muted">Sin imagen</div>
+            <div className="grid h-full place-items-center text-sm text-muted">
+              Sin imagen
+            </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2">
-            <span className="rounded-full bg-ink/75 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-cream uppercase backdrop-blur-sm">
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent" />
+          <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+            <span className="rounded-full border border-line bg-ink/85 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-fg uppercase backdrop-blur-sm">
               {event.category || 'Otros'}
             </span>
+            <span
+              className={cn(
+                'rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wide uppercase backdrop-blur-sm',
+                statusTone[status],
+              )}
+            >
+              {statusLabel(status)}
+            </span>
           </div>
-          <span
-            className={`absolute top-3 right-3 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wide uppercase backdrop-blur-sm ${statusTone[status]}`}
-          >
-            {statusLabel(status)}
-          </span>
         </div>
 
         <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-          <div>
-            <h3 className="line-clamp-2 font-display text-lg leading-tight font-bold tracking-tight text-cream">
-              {event.title}
-            </h3>
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
-              <HugeiconsIcon icon={Calendar03Icon} size={14} className="shrink-0 text-gold" />
-              <span>{formatEventDate(event.date)}</span>
+          <h3 className="line-clamp-2 text-lg leading-snug font-bold tracking-[-0.02em] text-fg">
+            {event.title}
+          </h3>
+
+          <div className="space-y-1.5 text-xs text-muted">
+            <p className="flex items-center gap-2">
+              <HugeiconsIcon
+                icon={Calendar03Icon}
+                size={15}
+                strokeWidth={1.8}
+                className="shrink-0 text-cyan-accent"
+              />
+              <span>{formatEventDay(event.date)}</span>
             </p>
-            <p className="mt-1 flex items-start gap-1.5 text-xs text-muted">
-              <HugeiconsIcon icon={Location01Icon} size={14} className="mt-0.5 shrink-0 text-gold" />
+            <p className="flex items-center gap-2">
+              <HugeiconsIcon
+                icon={Clock01Icon}
+                size={15}
+                strokeWidth={1.8}
+                className="shrink-0 text-cyan-accent"
+              />
+              <span>{formatEventTime(event.date)} hs</span>
+            </p>
+            <p className="flex items-start gap-2">
+              <HugeiconsIcon
+                icon={Location01Icon}
+                size={15}
+                strokeWidth={1.8}
+                className="mt-0.5 shrink-0 text-cyan-accent"
+              />
               <span className="line-clamp-1">{event.location}</span>
             </p>
           </div>
 
-          <div className="mt-auto flex items-end justify-between gap-3 border-t border-line/70 pt-3.5">
-            <div>
-              <p className="text-[10px] tracking-widest text-muted uppercase">Desde</p>
-              <p className="font-display text-lg font-bold text-cream">
+          <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">
+                Desde
+              </p>
+              <p className="mt-0.5 text-lg font-extrabold tracking-[-0.02em] text-fg">
                 {formatPrice(event.price)}
               </p>
             </div>
-            <span className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-cream transition-colors group-hover:border-gold group-hover:text-gold">
-              {soldOut ? 'Ver detalle' : 'Comprar'}
-            </span>
+            <div className="shrink-0 text-right">
+              <p
+                className={cn(
+                  'text-[11px] font-semibold',
+                  status === 'disponible' ? 'text-mint-accent' : 'text-muted',
+                )}
+              >
+                {status === 'disponible'
+                  ? `${event.availableTickets} disponibles`
+                  : statusLabel(status)}
+              </p>
+              <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-fg transition-colors group-hover:text-aqua-accent">
+                Ver detalle
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  size={14}
+                  strokeWidth={1.8}
+                />
+              </span>
+            </div>
           </div>
         </div>
       </button>
-    </GlareHover>
+    </SpotlightCard>
   )
 }
 

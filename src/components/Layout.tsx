@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useNavigate } from 'react-router'
 import Footer from './Footer'
 import Navbar from './Navbar'
 import Login from './Login'
@@ -16,13 +16,39 @@ const Layout = () => {
   const [isVerificationOpen, setIsVerificationOpen] = useState(false)
   const [verificationEmail, setVerificationEmail] = useState('')
   const [notice, setNotice] = useState('')
+  const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   const navbarRole = user ? user.role : 'visitor'
+
+  const openLogin = (redirectTo?: string) => {
+    setNotice('')
+    setRedirectAfterAuth(redirectTo ?? null)
+    setIsLoginOpen(true)
+  }
+
+  const closeLogin = () => {
+    setIsLoginOpen(false)
+    setRedirectAfterAuth(null)
+  }
+
+  const closeRegister = () => {
+    setIsRegisterOpen(false)
+    setRedirectAfterAuth(null)
+  }
+
+  const closeVerification = () => {
+    setIsVerificationOpen(false)
+    setRedirectAfterAuth(null)
+  }
 
   const handleLoginSubmit = async (credentials: { email: string; password: string }) => {
     await login(credentials.email, credentials.password)
     setIsLoginOpen(false)
     setNotice('')
+    const destination = redirectAfterAuth
+    setRedirectAfterAuth(null)
+    if (destination) navigate(destination)
   }
 
   const handleLogout = async () => {
@@ -45,10 +71,10 @@ const Layout = () => {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ink text-cream antialiased">
+    <div className="flex min-h-dvh flex-col bg-ink text-fg antialiased">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-70 focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-70 focus:rounded-full focus:bg-aqua-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
       >
         Saltar al contenido
       </a>
@@ -56,17 +82,14 @@ const Layout = () => {
       <Navbar
         role={navbarRole}
         username={user?.username}
-        onLoginClick={() => {
-          setNotice('')
-          setIsLoginOpen(true)
-        }}
+        onLoginClick={() => openLogin()}
         onLogoutClick={handleLogout}
       />
 
       {isLoginOpen ? (
         <Login
           notice={notice}
-          onClose={() => setIsLoginOpen(false)}
+          onClose={closeLogin}
           onSubmit={handleLoginSubmit}
           onRegister={() => {
             setIsLoginOpen(false)
@@ -77,7 +100,7 @@ const Layout = () => {
 
       {isRegisterOpen ? (
         <Register
-          onClose={() => setIsRegisterOpen(false)}
+          onClose={closeRegister}
           onSubmit={handleRegisterSubmit}
           onLogin={() => {
             setIsRegisterOpen(false)
@@ -88,7 +111,7 @@ const Layout = () => {
 
       {isVerificationOpen ? (
         <VerificationCode
-          onClose={() => setIsVerificationOpen(false)}
+          onClose={closeVerification}
           onSubmit={handleVerifySubmit}
           onLogin={() => {
             setIsVerificationOpen(false)
@@ -100,7 +123,7 @@ const Layout = () => {
       ) : null}
 
       <main id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">
-        <Outlet />
+        <Outlet context={{ openLogin }} />
       </main>
 
       <Footer role={navbarRole} />
