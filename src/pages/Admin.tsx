@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FC } from 'react'
+import { useEffect, useMemo, useRef, useState, type FC } from 'react'
 import { useForm } from 'react-hook-form'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -11,10 +11,16 @@ import {
   Search01Icon,
   Ticket01Icon,
 } from '@hugeicons/core-free-icons'
-import { placeholderEvents } from '../data/PlaceholderEvents'
 import type { Event } from '../types/event'
 import { formatEventDate, formatPrice, getEventStatus, statusLabel } from '../utils/eventFormatters'
 import { useAuth } from '../context/auth'
+import {
+  createEvent,
+  deleteEvent,
+  getEventsByOrganizer,
+  updateEvent,
+  type EventPayload,
+} from '../services/events.service'
 import { Badge, Button, Field, IconButton, Modal, SectionHeading, TextInput, cn, fieldClass, spotlightCardStyle } from '../components/ui'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
 import LineSidebar from '../components/reactbits/LineSidebar'
@@ -63,9 +69,19 @@ const statusTone = {
   cancelado: 'danger',
 } as const
 
+type EventsStatus = 'loading' | 'ready' | 'error'
+
+const getErrorMessage = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback
+
 const Admin: FC = () => {
   const { user } = useAuth()
-  const [events, setEvents] = useState<Event[]>(placeholderEvents)
+  const [events, setEvents] = useState<Event[]>([])
+  const [eventsStatus, setEventsStatus] = useState<EventsStatus>('loading')
+  const [eventsError, setEventsError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [formError, setFormError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
@@ -86,8 +102,31 @@ const Admin: FC = () => {
     mode: 'onTouched',
   })
 
+  useEffect(() => {
+    if (!user?._id) return
+
+    const controller = new AbortController()
+
+    const loadEvents = async () => {
+      try {
+        const data = await getEventsByOrganizer(user._id, controller.signal)
+        setEvents(data.events ?? [])
+        setEventsStatus('ready')
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setEventsError(getErrorMessage(error, 'No pudimos cargar tus eventos.'))
+        setEventsStatus('error')
+      }
+    }
+
+    void loadEvents()
+    return () => controller.abort()
+  }, [user?._id])
+
   const handleOpenCreate = () => {
     setEditingId(null)
+    setFormError('')
+    setActionError('')
     reset(initialFormData)
     setIsModalOpen(true)
   }
@@ -95,11 +134,14 @@ const Admin: FC = () => {
   const handleCloseModal = () => {
     setIsModalOpen(false)
     setEditingId(null)
+    setFormError('')
     reset(initialFormData)
   }
 
   const handleEdit = (event: Event) => {
     setEditingId(event._id)
+    setFormError('')
+    setActionError('')
     reset({
       title: event.title,
       description: event.description ?? '',
@@ -114,37 +156,49 @@ const Admin: FC = () => {
     setIsModalOpen(true)
   }
 
-  // TODO: CONEXION AL BACKEND — GET /api/events/organizer/:id, POST/PATCH/DELETE /api/events
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm('¿Seguro que querés eliminar este evento?')) return
-    setEvents((prev) => prev.filter((item) => item._id !== id))
+
+    setActionError('')
+    try {
+      await deleteEvent(id)
+      setEvents((prev) => prev.filter((item) => item._id !== id))
+    } catch (error) {
+      setActionError(getErrorMessage(error, 'No pudimos eliminar el evento.'))
+    }
   }
 
-  const onSubmit = (data: EventFormValues) => {
-    const newEvent: Event = {
-      _id: crypto.randomUUID(),
+  const onSubmit = async (data: EventFormValues) => {
+    const payload: EventPayload = {
       title: data.title.trim(),
       description: data.description.trim(),
       category: data.category,
       location: data.location.trim(),
-      date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
+      date: new Date(data.date).toISOString(),
       price: Number(data.price),
       capacity: Number(data.capacity),
       availableTickets: Number(data.availableTickets),
-      isActive: true,
       image: data.image.trim() || undefined,
     }
 
-    if (editingId) {
-      setEvents((prev) =>
-        prev.map((item) =>
-          item._id === editingId ? { ...newEvent, _id: editingId, isActive: item.isActive } : item,
-        ),
-      )
-    } else {
-      setEvents((prev) => [newEvent, ...prev])
+    setSubmitting(true)
+    setFormError('')
+    try {
+      if (editingId) {
+        const response = await updateEvent(editingId, payload)
+        setEvents((prev) =>
+          prev.map((item) => (item._id === editingId ? response.event : item)),
+        )
+      } else {
+        const response = await createEvent(payload)
+        setEvents((prev) => [response.event, ...prev])
+      }
+      handleCloseModal()
+    } catch (error) {
+      setFormError(getErrorMessage(error, 'No pudimos guardar el evento.'))
+    } finally {
+      setSubmitting(false)
     }
-    handleCloseModal()
   }
 
   const filteredEvents = useMemo(() => {
@@ -219,8 +273,8 @@ const Admin: FC = () => {
                 }}
               />
               <p className="mt-4 rounded-xl border border-line bg-ink/50 p-3 text-[11px] leading-relaxed text-muted">
-                Los cambios se guardan en esta sesión. La conexión con la API de eventos está
-                pendiente.
+                Los cambios se guardan en la API. Los eventos eliminados dejan de mostrarse en la
+                cartelera pública.
               </p>
             </div>
           </aside>
@@ -261,6 +315,15 @@ const Admin: FC = () => {
                 description="Buscá, filtrá y editá tus fechas publicadas."
               />
 
+              {actionError ? (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger"
+                >
+                  {actionError}
+                </p>
+              ) : null}
+
               <div className="mt-6 rounded-2xl border border-line bg-surface">
                 <div className="flex flex-col gap-3 border-b border-line p-4 md:flex-row md:items-center">
                   <div className="relative flex-1">
@@ -298,12 +361,19 @@ const Admin: FC = () => {
                       <option value="Todos">Todos los estados</option>
                       <option value="disponible">Disponible</option>
                       <option value="agotado">Agotado</option>
-                      <option value="cancelado">Cancelado</option>
                     </select>
                   </div>
                 </div>
 
-                {filteredEvents.length === 0 ? (
+                {eventsStatus === 'loading' ? (
+                  <div className="px-6 py-16 text-center text-sm text-muted">
+                    Cargando tus eventos…
+                  </div>
+                ) : eventsStatus === 'error' ? (
+                  <div role="alert" className="px-6 py-16 text-center text-sm text-danger">
+                    {eventsError}
+                  </div>
+                ) : filteredEvents.length === 0 ? (
                   <div className="px-6 py-16 text-center">
                     <HugeiconsIcon icon={Ticket01Icon} size={34} className="mx-auto text-muted/50" />
                     <p className="mt-3 font-display text-lg font-bold">No hay eventos con esos filtros</p>
@@ -615,12 +685,27 @@ const Admin: FC = () => {
               </Field>
             </div>
 
+            {formError ? (
+              <p
+                role="alert"
+                className="rounded-xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger"
+              >
+                {formError}
+              </p>
+            ) : null}
+
             <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
-              <Button type="button" variant="ghost" onClick={handleCloseModal}>
+              <Button type="button" variant="ghost" onClick={handleCloseModal} disabled={submitting}>
                 Cancelar
               </Button>
-              <Button type="submit">
-                {editingId ? 'Guardar cambios' : 'Crear evento'}
+              <Button type="submit" disabled={submitting}>
+                {submitting
+                  ? editingId
+                    ? 'Guardando…'
+                    : 'Creando…'
+                  : editingId
+                    ? 'Guardar cambios'
+                    : 'Crear evento'}
               </Button>
             </div>
           </form>
