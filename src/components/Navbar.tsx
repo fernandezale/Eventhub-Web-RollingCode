@@ -78,6 +78,11 @@ const Navbar = ({
               Administrar
             </NavLink>
           ) : null}
+          {role === 'superAdmin' ? (
+            <NavLink to="/usuarios" className={linkClass}>
+              Usuarios
+            </NavLink>
+          ) : null}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -177,6 +182,15 @@ const Navbar = ({
                 className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
               >
                 Administrar eventos
+              </Link>
+            ) : null}
+            {role === 'superAdmin' ? (
+              <Link
+                to="/usuarios"
+                onClick={close}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-elevated hover:text-fg"
+              >
+                Usuarios
               </Link>
             ) : null}
           </nav>

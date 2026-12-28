@@ -5,6 +5,7 @@ import Panel from "../pages/Panel"
 import Page404 from "../pages/page404"
 import Admin from "../pages/Admin"
 import EventDetailPage from "../pages/EventDetailPage"
+import Users from "../pages/Users"
 import { ProtectedRoute } from "../components/ProtectedRoute"
 
 export const AppRouter = () => {
@@ -26,6 +27,14 @@ export const AppRouter = () => {
           element={
             <ProtectedRoute allowedRoles={['organizador', 'superAdmin']}>
               <Admin />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="usuarios"
+          element={
+            <ProtectedRoute allowedRoles={['superAdmin']}>
+              <Users />
             </ProtectedRoute>
           }
         />
