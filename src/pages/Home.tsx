@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react'
+import { useEffect, useState, type FC } from 'react'
 import { useNavigate, useOutletContext } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -16,7 +16,6 @@ import {
   SmartPhone01Icon,
   Ticket01Icon,
 } from '@hugeicons/core-free-icons'
-import { placeholderEvents } from '../data/PlaceholderEvents'
 import { EventsCarousel } from '../components/EventCarrusel'
 import SponsorsCarousel from '../components/SponsorsCarousel'
 import { SPONSORS } from '../data/sponsors'
@@ -38,8 +37,9 @@ import SpotlightCard from '../components/reactbits/SpotlightCard'
 import TearTicket from '../components/reactbits/TearTicket'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAuth } from '../context/auth'
+import { getEvents } from '../services/events.service'
 
-const FEATURED_EVENTS = placeholderEvents.slice(0, 6)
+type EventsStatus = 'loading' | 'ready' | 'error'
 
 type LayoutOutletContext = {
   openLogin: (redirectTo?: string) => void
@@ -149,14 +149,43 @@ const FAQ_ITEMS: FaqItem[] = [
 
 const HomePage: FC = () => {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+  const [events, setEvents] = useState<Event[]>([])
+  const [eventsStatus, setEventsStatus] = useState<EventsStatus>('loading')
+  const [eventsError, setEventsError] = useState('')
   const compactTicket = useMediaQuery('(max-width: 639px)')
   const extraCompactTicket = useMediaQuery('(max-width: 399px)')
-  const mainEvent = placeholderEvents[0]
-  const mainStatus = getEventStatus(mainEvent)
-  const mainAvailable = mainStatus === 'disponible'
   const navigate = useNavigate()
   const { user } = useAuth()
   const { openLogin } = useOutletContext<LayoutOutletContext>()
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const loadEvents = async () => {
+      try {
+        const data = await getEvents(
+          { limit: 50, sort: 'date', order: 'asc' },
+          controller.signal,
+        )
+        setEvents(data.events ?? [])
+        setEventsStatus('ready')
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setEventsError(
+          error instanceof Error ? error.message : 'No pudimos cargar los eventos.',
+        )
+        setEventsStatus('error')
+      }
+    }
+
+    void loadEvents()
+    return () => controller.abort()
+  }, [])
+
+  const mainEvent = events[0] ?? null
+  const featuredEvents = events.slice(0, 6)
+  const mainStatus = mainEvent ? getEventStatus(mainEvent) : 'agotado'
+  const mainAvailable = mainStatus === 'disponible'
 
   const handleSelectEvent = (event: Event) => setSelectedEvent(event)
 
@@ -214,119 +243,131 @@ const HomePage: FC = () => {
 
             <div className="flex justify-center lg:col-span-5 lg:justify-end">
               <div className="relative w-full max-w-[460px]">
-                <div className="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(94,96,206,0.28),rgba(78,168,222,0.12)_45%,transparent_72%)] blur-2xl" />
-                <TearTicket
-                  width={extraCompactTicket ? 330 : compactTicket ? 360 : 460}
-                  height={extraCompactTicket ? 304 : compactTicket ? 320 : 340}
-                  stubSize={extraCompactTicket ? 82 : compactTicket ? 86 : 112}
-                  radius={24}
-                  rotate={3}
-                  border
-                  borderColor="rgba(255,255,255,0.18)"
-                  background="#111111"
-                  color="#f5f5f5"
-                  stubBackground="linear-gradient(160deg, #7400b8 0%, #5e60ce 52%, #4ea8de 100%)"
-                  image={mainEvent.image}
-                  imageAlt={mainEvent.title}
-                  scrim
-                  ariaLabel="Desprender el talón de la entrada destacada"
-                  stub={
-                    <div className="flex h-full flex-col items-center justify-center gap-1.5 px-2 text-center text-fg">
-                      <HugeiconsIcon icon={Ticket01Icon} size={22} strokeWidth={1.8} />
-                      <span className="text-[9px] font-bold tracking-[0.22em] uppercase">
-                        Admit one
-                      </span>
-                      <span className="text-base font-extrabold tracking-tight">
-                        Ticketo
-                      </span>
-                      <span className="font-mono text-[9px] tracking-[0.16em] text-fg/80">
-                        #EV-001
-                      </span>
-                    </div>
-                  }
-                >
-                  <div className="flex h-full flex-col justify-end p-5">
-                    <p className="text-[10px] font-bold tracking-[0.16em] text-aqua-accent uppercase">
-                      Evento destacado · {mainEvent.category || 'Otros'}
-                    </p>
-                    <h2 className="mt-1.5 line-clamp-2 text-[1.35rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-fg">
-                      {mainEvent.title}
-                    </h2>
-
-                    <div className="mt-2.5 space-y-1 text-xs text-fg/80">
-                      <p className="flex items-center gap-1.5">
-                        <HugeiconsIcon
-                          icon={Calendar03Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                          className="shrink-0 text-cyan-accent"
-                        />
-                        <span>{formatEventDay(mainEvent.date)}</span>
-                        <span aria-hidden="true" className="text-fg/35">·</span>
-                        <HugeiconsIcon
-                          icon={Clock01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                          className="shrink-0 text-cyan-accent"
-                        />
-                        <span>{formatEventTime(mainEvent.date)} hs</span>
-                      </p>
-                      <p className="flex items-center gap-1.5">
-                        <HugeiconsIcon
-                          icon={Location01Icon}
-                          size={14}
-                          strokeWidth={1.8}
-                          className="shrink-0 text-cyan-accent"
-                        />
-                        <span className="line-clamp-1">{mainEvent.location}</span>
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-end justify-between gap-3 border-t border-fg/10 pt-3.5">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-semibold tracking-[0.14em] text-fg/60 uppercase">
-                          Desde
+                {mainEvent ? (
+                  <>
+                    <div className="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(94,96,206,0.28),rgba(78,168,222,0.12)_45%,transparent_72%)] blur-2xl" />
+                    <TearTicket
+                      width={extraCompactTicket ? 330 : compactTicket ? 360 : 460}
+                      height={extraCompactTicket ? 304 : compactTicket ? 320 : 340}
+                      stubSize={extraCompactTicket ? 82 : compactTicket ? 86 : 112}
+                      radius={24}
+                      rotate={3}
+                      border
+                      borderColor="rgba(255,255,255,0.18)"
+                      background="#111111"
+                      color="#f5f5f5"
+                      stubBackground="linear-gradient(160deg, #7400b8 0%, #5e60ce 52%, #4ea8de 100%)"
+                      image={mainEvent.image}
+                      imageAlt={mainEvent.title}
+                      scrim
+                      ariaLabel="Desprender el talón de la entrada destacada"
+                      stub={
+                        <div className="flex h-full flex-col items-center justify-center gap-1.5 px-2 text-center text-fg">
+                          <HugeiconsIcon icon={Ticket01Icon} size={22} strokeWidth={1.8} />
+                          <span className="text-[9px] font-bold tracking-[0.22em] uppercase">
+                            Admit one
+                          </span>
+                          <span className="text-base font-extrabold tracking-tight">
+                            Ticketo
+                          </span>
+                          <span className="font-mono text-[9px] tracking-[0.16em] text-fg/80">
+                            #EV-001
+                          </span>
+                        </div>
+                      }
+                    >
+                      <div className="flex h-full flex-col justify-end p-5">
+                        <p className="text-[10px] font-bold tracking-[0.16em] text-aqua-accent uppercase">
+                          Evento destacado · {mainEvent.category || 'Otros'}
                         </p>
-                        <p className="text-2xl leading-tight font-extrabold tracking-[-0.03em] text-fg">
-                          {formatPrice(mainEvent.price)}
-                        </p>
-                        <p
-                          className={
-                            mainAvailable
-                              ? 'text-[11px] font-semibold text-mint-accent'
-                              : 'text-[11px] font-semibold text-fg/60'
-                          }
-                        >
-                          {mainAvailable
-                            ? `${mainEvent.availableTickets} disponibles`
-                            : statusLabel(mainStatus)}
-                        </p>
+                        <h2 className="mt-1.5 line-clamp-2 text-[1.35rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-fg">
+                          {mainEvent.title}
+                        </h2>
+    
+                        <div className="mt-2.5 space-y-1 text-xs text-fg/80">
+                          <p className="flex items-center gap-1.5">
+                            <HugeiconsIcon
+                              icon={Calendar03Icon}
+                              size={14}
+                              strokeWidth={1.8}
+                              className="shrink-0 text-cyan-accent"
+                            />
+                            <span>{formatEventDay(mainEvent.date)}</span>
+                            <span aria-hidden="true" className="text-fg/35">·</span>
+                            <HugeiconsIcon
+                              icon={Clock01Icon}
+                              size={14}
+                              strokeWidth={1.8}
+                              className="shrink-0 text-cyan-accent"
+                            />
+                            <span>{formatEventTime(mainEvent.date)} hs</span>
+                          </p>
+                          <p className="flex items-center gap-1.5">
+                            <HugeiconsIcon
+                              icon={Location01Icon}
+                              size={14}
+                              strokeWidth={1.8}
+                              className="shrink-0 text-cyan-accent"
+                            />
+                            <span className="line-clamp-1">{mainEvent.location}</span>
+                          </p>
+                        </div>
+    
+                        <div className="mt-4 flex items-end justify-between gap-3 border-t border-fg/10 pt-3.5">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-semibold tracking-[0.14em] text-fg/60 uppercase">
+                              Desde
+                            </p>
+                            <p className="text-2xl leading-tight font-extrabold tracking-[-0.03em] text-fg">
+                              {formatPrice(mainEvent.price)}
+                            </p>
+                            <p
+                              className={
+                                mainAvailable
+                                  ? 'text-[11px] font-semibold text-mint-accent'
+                                  : 'text-[11px] font-semibold text-fg/60'
+                              }
+                            >
+                              {mainAvailable
+                                ? `${mainEvent.availableTickets} disponibles`
+                                : statusLabel(mainStatus)}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => {
+                              if (mainAvailable) handleBuy()
+                              else handleSelectEvent(mainEvent)
+                            }}
+                            className="shrink-0"
+                          >
+                            {mainAvailable ? 'Comprar' : 'Ver detalle'}
+                            <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={1.8} />
+                          </Button>
+                        </div>
                       </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                          if (mainAvailable) handleBuy()
-                          else handleSelectEvent(mainEvent)
-                        }}
-                        className="shrink-0"
-                      >
-                        {mainAvailable ? 'Comprar' : 'Ver detalle'}
-                        <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={1.8} />
-                      </Button>
-                    </div>
+                    </TearTicket>
+                    <p className="mt-5 text-center text-xs text-fg/55">
+                      Arrastrá el talón para desprender la entrada.
+                    </p>
+                  </>
+                ) : (
+                  <div className="flex min-h-[320px] items-center justify-center rounded-3xl border border-line bg-surface/70 px-6 text-center text-sm text-muted">
+                    {eventsStatus === 'loading'
+                      ? 'Cargando eventos…'
+                      : eventsError || 'Todavía no hay eventos publicados.'}
                   </div>
-                </TearTicket>
-                <p className="mt-5 text-center text-xs text-fg/55">
-                  Arrastrá el talón para desprender la entrada.
-                </p>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <EventsCarousel events={FEATURED_EVENTS} onSelectEvent={handleSelectEvent} />
+      {eventsStatus === 'ready' && featuredEvents.length > 0 ? (
+        <EventsCarousel events={featuredEvents} onSelectEvent={handleSelectEvent} />
+      ) : null}
 
       {selectedEvent ? (
         <EventDetail
@@ -336,7 +377,12 @@ const HomePage: FC = () => {
         />
       ) : null}
 
-      <EventsGrid onSelectEvent={handleSelectEvent} />
+      <EventsGrid
+        events={events}
+        loading={eventsStatus === 'loading'}
+        error={eventsStatus === 'error' ? eventsError : ''}
+        onSelectEvent={handleSelectEvent}
+      />
 
       {/* Cómo funciona */}
       <section
