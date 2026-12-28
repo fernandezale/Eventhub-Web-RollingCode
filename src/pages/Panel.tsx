@@ -8,7 +8,8 @@ import {
   ShoppingBag01Icon,
   Ticket01Icon,
 } from '@hugeicons/core-free-icons'
-import { API_BASE, useAuth } from '../context/auth'
+import { useAuth } from '../context/auth'
+import { apiRequest } from '../services/api'
 import { formatEventDate, formatPrice } from '../utils/eventFormatters'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
 import { Badge, Button, spotlightCardStyle } from '../components/ui'
@@ -172,18 +173,11 @@ const PanelPage: FC = () => {
 
     const loadPurchases = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/purchases/me`, {
-          method: 'GET',
-          credentials: 'include',
+        const data = await apiRequest<{ purchases?: Purchase[] }>('/api/purchases/me', {
           signal: controller.signal,
+          fallbackMessage: 'No pudimos obtener tus compras.',
         })
 
-        if (!res.ok) {
-          const data = (await res.json().catch(() => null)) as { message?: string } | null
-          throw new Error(data?.message || 'No pudimos obtener tus compras.')
-        }
-
-        const data = (await res.json()) as { purchases?: Purchase[] }
         setPurchases(Array.isArray(data.purchases) ? data.purchases : [])
         setStatus('ready')
       } catch (loadError) {

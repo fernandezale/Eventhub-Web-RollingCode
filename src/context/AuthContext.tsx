@@ -1,31 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { AuthContext, API_BASE, type AuthContextType, type User } from './auth'
-
-type ApiError = {
-  message?: string
-  errors?: Record<string, { msg?: string }>
-  msg?: string
-}
-
-const getErrorMessage = (error: unknown, fallback: string) => {
-  if (!error || typeof error !== 'object') return fallback
-  const data = error as ApiError
-  const validationError = data.errors
-    ? Object.values(data.errors).find((item) => item?.msg)?.msg
-    : undefined
-  return validationError || data.message || data.msg || fallback
-}
+import { AuthContext, type AuthContextType, type User } from './auth'
+import { apiRequest } from '../services/api'
 
 const requestMe = async (signal?: AbortSignal): Promise<User | null> => {
-  const res = await fetch(`${API_BASE}/api/auth/me`, {
-    method: 'GET',
-    credentials: 'include',
-    signal,
-  })
-
-  if (!res.ok) return null
-  const data = await res.json()
-  return data.user ?? null
+  try {
+    const data = await apiRequest<{ user?: User }>('/api/auth/me', {
+      signal,
+      fallbackMessage: 'No pudimos recuperar tu sesión.',
+    })
+    return data.user ?? null
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    return null
+  }
 }
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -51,19 +38,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const login = async (email: string, password: string) => {
-    const res = await fetch(`${API_BASE}/api/auth/login`, {
+    await apiRequest('/api/auth/login', {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+      fallbackMessage: 'No pudimos iniciar sesión. Intentá de nuevo.',
     })
-
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}))
-      throw new Error(
-        getErrorMessage(error, 'No pudimos iniciar sesión. Intentá de nuevo.'),
-      )
-    }
 
     let currentUser: User | null
     try {
@@ -84,9 +63,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = async () => {
     try {
-      await fetch(`${API_BASE}/api/auth/logout`, {
+      await apiRequest('/api/auth/logout', {
         method: 'POST',
-        credentials: 'include',
+        fallbackMessage: 'No pudimos cerrar la sesión.',
       })
     } catch {
       // La sesión local se limpia igual aunque el backend no responda.
@@ -101,45 +80,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     email: string
     password: string
   }) => {
-    const res = await fetch(`${API_BASE}/api/auth/register`, {
+    await apiRequest('/api/auth/register', {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         username: credentials.name.trim(),
         email: credentials.email.trim().toLowerCase(),
         password: credentials.password,
       }),
+      fallbackMessage: 'No pudimos crear tu cuenta. Intentá de nuevo.',
     })
-
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}))
-      throw new Error(
-        getErrorMessage(error, 'No pudimos crear tu cuenta. Intentá de nuevo.'),
-      )
-    }
   }
 
   const verifyEmail = async (credentials: { email: string; code: string }) => {
-    const res = await fetch(`${API_BASE}/api/auth/verify-email`, {
+    await apiRequest('/api/auth/verify-email', {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email: credentials.email.trim().toLowerCase(),
         code: credentials.code,
       }),
+      fallbackMessage: 'No pudimos verificar el código. Intentá de nuevo.',
     })
-
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}))
-      throw new Error(
-        getErrorMessage(
-          error,
-          'No pudimos verificar el código. Intentá de nuevo.',
-        ),
-      )
-    }
   }
 
   const value: AuthContextType = {
