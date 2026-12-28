@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AuthContext, type AuthContextType, type User } from './auth'
 import { apiRequest } from '../services/api'
+import { updateProfile as updateProfileRequest } from '../services/users.service'
 
 const requestMe = async (signal?: AbortSignal): Promise<User | null> => {
   try {
@@ -102,6 +103,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
+  const updateProfile = async (username: string) => {
+    const data = await updateProfileRequest(username.trim())
+    setUser(data.user)
+  }
+
   const value: AuthContextType = {
     user,
     loading,
@@ -109,6 +115,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     logout,
     register,
     verifyEmail,
+    updateProfile,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -3,36 +3,25 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import {
   AlertCircleIcon,
   Calendar03Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Edit01Icon,
   Location01Icon,
   RefreshIcon,
   ShoppingBag01Icon,
   Ticket01Icon,
 } from '@hugeicons/core-free-icons'
 import { useAuth } from '../context/auth'
-import { apiRequest } from '../services/api'
+import {
+  cancelPurchase,
+  getMyPurchases,
+  type Purchase,
+  type PurchaseStatus,
+} from '../services/purchases.service'
 import { formatEventDate, formatPrice } from '../utils/eventFormatters'
+import ProfileModal from '../components/ProfileModal'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
-import { Badge, Button, spotlightCardStyle } from '../components/ui'
-
-type PurchaseStatus = 'pending' | 'completed' | 'cancelled'
-
-type PurchaseEvent = {
-  _id: string
-  title: string
-  date: string
-  location: string
-  price: number
-  image?: string
-}
-
-type Purchase = {
-  _id: string
-  event: PurchaseEvent | null
-  quantity: number
-  totalPrice: number
-  status: PurchaseStatus
-  createdAt: string
-}
+import { Badge, Button, IconButton, spotlightCardStyle } from '../components/ui'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
 
@@ -57,7 +46,11 @@ const purchaseDateFormatter = new Intl.DateTimeFormat('es-AR', {
   year: 'numeric',
 })
 
-const PurchaseCard: FC<{ purchase: Purchase }> = ({ purchase }) => {
+const PurchaseCard: FC<{
+  purchase: Purchase
+  cancelling: boolean
+  onCancel: (purchaseId: string) => void
+}> = ({ purchase, cancelling, onCancel }) => {
   const event = purchase.event
   const status = PURCHASE_STATUS[purchase.status] ?? {
     label: purchase.status,
@@ -149,6 +142,25 @@ const PurchaseCard: FC<{ purchase: Purchase }> = ({ purchase }) => {
               #{shortId}
             </p>
           </div>
+
+          {purchase.status === 'pending' ? (
+            <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-muted">
+                Podés cancelar mientras el pago siga pendiente.
+              </p>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                disabled={cancelling}
+                onClick={() => onCancel(purchase._id)}
+                className="shrink-0"
+              >
+                <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={1.8} />
+                {cancelling ? 'Cancelando…' : 'Cancelar compra'}
+              </Button>
+            </div>
+          ) : null}
         </div>
       </article>
     </SpotlightCard>
@@ -160,11 +172,17 @@ const PanelPage: FC = () => {
   const [purchases, setPurchases] = useState<Purchase[]>([])
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [error, setError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [cancellingId, setCancellingId] = useState<string | null>(null)
+  const [profileOpen, setProfileOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
   const reload = () => {
     setStatus('loading')
     setError('')
+    setActionError('')
+    setNotice('')
     setReloadKey((value) => value + 1)
   }
 
@@ -173,10 +191,7 @@ const PanelPage: FC = () => {
 
     const loadPurchases = async () => {
       try {
-        const data = await apiRequest<{ purchases?: Purchase[] }>('/api/purchases/me', {
-          signal: controller.signal,
-          fallbackMessage: 'No pudimos obtener tus compras.',
-        })
+        const data = await getMyPurchases(controller.signal)
 
         setPurchases(Array.isArray(data.purchases) ? data.purchases : [])
         setStatus('ready')
@@ -194,6 +209,39 @@ const PanelPage: FC = () => {
     void loadPurchases()
     return () => controller.abort()
   }, [reloadKey])
+
+  const handleCancelPurchase = async (purchaseId: string) => {
+    if (
+      !window.confirm(
+        '¿Seguro que querés cancelar esta compra? Las entradas vuelven a quedar disponibles.',
+      )
+    ) {
+      return
+    }
+
+    setActionError('')
+    setNotice('')
+    setCancellingId(purchaseId)
+    try {
+      await cancelPurchase(purchaseId)
+      setPurchases((prev) =>
+        prev.map((purchase) =>
+          purchase._id === purchaseId
+            ? { ...purchase, status: 'cancelled' }
+            : purchase,
+        ),
+      )
+      setNotice('Compra cancelada. Las entradas volvieron a estar disponibles.')
+    } catch (cancelError) {
+      setActionError(
+        cancelError instanceof Error
+          ? cancelError.message
+          : 'No pudimos cancelar la compra.',
+      )
+    } finally {
+      setCancellingId(null)
+    }
+  }
 
   const totalTickets = purchases
     .filter((purchase) => purchase.status !== 'cancelled')
@@ -231,7 +279,7 @@ const PanelPage: FC = () => {
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-cyan-accent/10 font-display text-base font-bold text-cyan-accent">
                 {(user?.username || user?.email || 'T').slice(0, 1).toUpperCase()}
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-fg">
                   {user?.username || 'Tu cuenta'}
                 </p>
@@ -240,6 +288,13 @@ const PanelPage: FC = () => {
                   {ROLE_LABELS[user?.role ?? ''] ?? user?.role}
                 </p>
               </div>
+              <IconButton
+                label="Editar perfil"
+                onClick={() => setProfileOpen(true)}
+                className="shrink-0"
+              >
+                <HugeiconsIcon icon={Edit01Icon} size={16} strokeWidth={1.8} />
+              </IconButton>
             </div>
           </div>
         </div>
@@ -373,14 +428,46 @@ const PanelPage: FC = () => {
               </Button>
             </div>
 
+            {actionError ? (
+              <p
+                role="alert"
+                className="mt-4 rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger"
+              >
+                {actionError}
+              </p>
+            ) : null}
+
+            {notice ? (
+              <p
+                role="status"
+                className="mt-4 flex items-center gap-2 rounded-2xl border border-mint-accent/35 bg-mint-accent/10 px-4 py-3 text-sm text-mint-accent"
+              >
+                <HugeiconsIcon
+                  icon={CheckmarkCircle02Icon}
+                  size={17}
+                  strokeWidth={1.8}
+                />
+                {notice}
+              </p>
+            ) : null}
+
             <div className="mt-6 grid gap-5 lg:grid-cols-2">
               {purchases.map((purchase) => (
-                <PurchaseCard key={purchase._id} purchase={purchase} />
+                <PurchaseCard
+                  key={purchase._id}
+                  purchase={purchase}
+                  cancelling={cancellingId === purchase._id}
+                  onCancel={(purchaseId) => {
+                    void handleCancelPurchase(purchaseId)
+                  }}
+                />
               ))}
             </div>
           </>
         ) : null}
       </section>
+
+      {profileOpen ? <ProfileModal onClose={() => setProfileOpen(false)} /> : null}
     </div>
   )
 }

@@ -18,6 +18,7 @@ export type AuthContextType = {
     password: string
   }) => Promise<void>
   verifyEmail: (credentials: { email: string; code: string }) => Promise<void>
+  updateProfile: (username: string) => Promise<void>
 }
 
 const API_BASE = (
