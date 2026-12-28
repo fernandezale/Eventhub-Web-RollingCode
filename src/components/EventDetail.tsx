@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Calendar03Icon,
@@ -72,24 +73,24 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
 
           <dl className="mt-5 grid gap-3 rounded-2xl border border-line bg-ink/60 p-4 text-sm">
             <div className="flex items-start gap-3">
-              <HugeiconsIcon icon={Calendar03Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-gold" />
+              <HugeiconsIcon icon={Calendar03Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-aqua-accent" />
               <div>
                 <dt className="text-[10px] tracking-widest text-muted uppercase">Fecha</dt>
-                <dd className="text-cream">{formatEventDate(event.date)}</dd>
+                <dd className="text-fg">{formatEventDate(event.date)}</dd>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <HugeiconsIcon icon={Location01Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-gold" />
+              <HugeiconsIcon icon={Location01Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-aqua-accent" />
               <div>
                 <dt className="text-[10px] tracking-widest text-muted uppercase">Lugar</dt>
-                <dd className="text-cream">{event.location}</dd>
+                <dd className="text-fg">{event.location}</dd>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <HugeiconsIcon icon={Ticket01Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-gold" />
+              <HugeiconsIcon icon={Ticket01Icon} size={17} strokeWidth={1.8} className="mt-0.5 shrink-0 text-aqua-accent" />
               <div>
                 <dt className="text-[10px] tracking-widest text-muted uppercase">Disponibilidad</dt>
-                <dd className="text-cream">
+                <dd className="text-fg">
                   {event.availableTickets > 0
                     ? `${event.availableTickets} de ${event.capacity} entradas disponibles`
                     : 'Sin stock'}
@@ -105,7 +106,7 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
                   <HugeiconsIcon icon={Clock01Icon} size={14} strokeWidth={1.8} />
                   Entrada general
                 </p>
-                <p className="font-display text-3xl font-bold text-cream">
+                <p className="font-display text-3xl font-bold text-fg">
                   {formatPrice(event.price)}
                 </p>
               </div>
@@ -120,6 +121,13 @@ const EventDetail = ({ event, onClose, onBuy }: EventDetailProps) => {
             >
               {buyLabel}
             </Button>
+            <Link
+              to={`/eventos/${event._id}`}
+              onClick={onClose}
+              className="mt-3 inline-flex w-full items-center justify-center text-xs font-semibold text-muted transition-colors hover:text-aqua-accent"
+            >
+              Ver ficha completa
+            </Link>
           </div>
         </div>
       </div>

@@ -50,6 +50,12 @@ export const getEvents = (query: EventsQuery = {}, signal?: AbortSignal) => {
   })
 }
 
+export const getEventById = (eventId: string, signal?: AbortSignal) =>
+  apiRequest<{ ok: boolean; event: Event }>(`/api/events/${eventId}`, {
+    signal,
+    fallbackMessage: 'No pudimos cargar el evento.',
+  })
+
 export const getEventsByOrganizer = (
   organizerId: string,
   signal?: AbortSignal,

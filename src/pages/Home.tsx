@@ -1,5 +1,5 @@
 import { useEffect, useState, type FC } from 'react'
-import { useNavigate, useOutletContext } from 'react-router'
+import { useOutletContext } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowDataTransferHorizontalIcon,
@@ -20,8 +20,10 @@ import { EventsCarousel } from '../components/EventCarrusel'
 import SponsorsCarousel from '../components/SponsorsCarousel'
 import { SPONSORS } from '../data/sponsors'
 import type { Event } from '../types/event'
+import type { LayoutOutletContext } from '../types/navigation'
 import EventDetail from '../components/EventDetail'
 import EventsGrid from '../components/EventsGrid'
+import PurchaseModal from '../components/PurchaseModal'
 import {
   formatEventDay,
   formatEventTime,
@@ -40,10 +42,6 @@ import { useAuth } from '../context/auth'
 import { getEvents } from '../services/events.service'
 
 type EventsStatus = 'loading' | 'ready' | 'error'
-
-type LayoutOutletContext = {
-  openLogin: (redirectTo?: string) => void
-}
 
 const STEPS = [
   {
@@ -75,14 +73,14 @@ const STEPS = [
   {
     number: '03',
     icon: Ticket01Icon,
-    title: 'Comprá y entrá',
+    title: 'Reservá tus entradas',
     description:
-      'La compra online, el pago y la entrada digital están en desarrollo.',
-    available: false,
+      'Elegí la cantidad que querés y reservalas. El pago online y la entrada digital están en camino.',
+    available: true,
     points: [
-      'Pago online y confirmación de compra',
-      'Entrada digital con QR en el celular',
-      'Transferencia y recordatorios por mail',
+      'Reserva inmediata con pago pendiente',
+      'Seguimiento y cancelación desde tu panel',
+      'Próximamente: pago online y QR en el celular',
     ],
   },
 ]
@@ -149,12 +147,12 @@ const FAQ_ITEMS: FaqItem[] = [
 
 const HomePage: FC = () => {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+  const [purchaseEvent, setPurchaseEvent] = useState<Event | null>(null)
   const [events, setEvents] = useState<Event[]>([])
   const [eventsStatus, setEventsStatus] = useState<EventsStatus>('loading')
   const [eventsError, setEventsError] = useState('')
   const compactTicket = useMediaQuery('(max-width: 639px)')
   const extraCompactTicket = useMediaQuery('(max-width: 399px)')
-  const navigate = useNavigate()
   const { user } = useAuth()
   const { openLogin } = useOutletContext<LayoutOutletContext>()
 
@@ -189,13 +187,27 @@ const HomePage: FC = () => {
 
   const handleSelectEvent = (event: Event) => setSelectedEvent(event)
 
-  const handleBuy = () => {
+  const handleBuy = (event: Event) => {
     setSelectedEvent(null)
-    if (user) {
-      navigate('/panel')
+    if (!user) {
+      openLogin(`/eventos/${event._id}`)
       return
     }
-    openLogin('/panel')
+    setPurchaseEvent(event)
+  }
+
+  const handlePurchased = (eventId: string, quantity: number) => {
+    const updateEvent = (event: Event) =>
+      event._id === eventId
+        ? {
+            ...event,
+            availableTickets: Math.max(0, event.availableTickets - quantity),
+          }
+        : event
+
+    setEvents((prev) => prev.map(updateEvent))
+    setSelectedEvent((prev) => (prev ? updateEvent(prev) : prev))
+    setPurchaseEvent((prev) => (prev ? updateEvent(prev) : prev))
   }
 
   return (
@@ -337,7 +349,7 @@ const HomePage: FC = () => {
                             type="button"
                             size="sm"
                             onClick={() => {
-                              if (mainAvailable) handleBuy()
+                              if (mainAvailable) handleBuy(mainEvent)
                               else handleSelectEvent(mainEvent)
                             }}
                             className="shrink-0"
@@ -374,6 +386,14 @@ const HomePage: FC = () => {
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
           onBuy={handleBuy}
+        />
+      ) : null}
+
+      {purchaseEvent ? (
+        <PurchaseModal
+          event={purchaseEvent}
+          onClose={() => setPurchaseEvent(null)}
+          onPurchased={handlePurchased}
         />
       ) : null}
 
@@ -478,7 +498,7 @@ const HomePage: FC = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             title="Tu entrada digital"
-            description="Estamos terminando el flujo de compra. Estas son las funciones que se van a habilitar cuando esté listo."
+            description="El pago online y la entrada digital son las próximas funciones del flujo de compra. Estas son las novedades que se van a habilitar cuando estén listas."
           />
 
           <div className="mt-10 grid gap-5 lg:grid-cols-12">
