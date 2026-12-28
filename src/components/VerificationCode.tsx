@@ -1,144 +1,150 @@
-import { useEffect, useRef, useState } from "react"
-import type { SubmitEvent } from "react"
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight01Icon, Mail01Icon } from '@hugeicons/core-free-icons'
+import { Button, Field, Modal, TextInput } from './ui'
+import CodeSlots, { type CodeSlotsStatus } from './reactbits/CodeSlots'
 
 export type VerificationCredentials = {
-    email: string
-    code: string
+  email: string
+  code: string
 }
 
 export type VerificationProps = {
-    onClose: () => void
-    onSubmit?: (credentials: VerificationCredentials) => void | Promise<void>
-    onLogin?: () => void
-    defaultEmail?: string
+  onClose: () => void
+  onSubmit?: (credentials: VerificationCredentials) => void | Promise<void>
+  onLogin?: () => void
+  defaultEmail?: string
 }
 
-const VerificationCode = ({ onClose, onSubmit, onLogin, defaultEmail }: VerificationProps) => {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const emailRef = useRef<HTMLInputElement>(null)
-  const [error, setError] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
+type VerificationForm = {
+  email: string
+}
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
-    emailRef.current?.focus()
-  }, [])
+const VerificationCode = ({
+  onClose,
+  onSubmit,
+  onLogin,
+  defaultEmail,
+}: VerificationProps) => {
+  const [code, setCode] = useState('')
+  const [status, setStatus] = useState<CodeSlotsStatus>('idle')
+  const [serverError, setServerError] = useState('')
+  const [fieldError, setFieldError] = useState('')
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<VerificationForm>({
+    defaultValues: { email: defaultEmail ?? '' },
+  })
 
-  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (isSubmitting) return
-    const data = new FormData(e.currentTarget)
-    setError("")
-    setIsSubmitting(true)
-    try {
-      await onSubmit?.({
-        email: String(data.get("email") ?? ""),
-        code: String(data.get("code") ?? ""),
-      })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al verificar el email")
-    } finally {
-      setIsSubmitting(false)
+  const submit = handleSubmit(async (values) => {
+    setServerError('')
+    setFieldError('')
+    if (!/^\d{6}$/.test(code)) {
+      setFieldError('Ingresá los 6 dígitos del código.')
+      setStatus('error')
+      return
     }
-  }
+    try {
+      await onSubmit?.({ email: values.email, code })
+      setStatus('success')
+    } catch (error) {
+      setStatus('error')
+      setServerError(
+        error instanceof Error ? error.message : 'No pudimos verificar el código.',
+      )
+    }
+  })
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="verification-title"
+    <Modal
+      open
       onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close()
-      }}
-      className="m-auto max-h-[92vh] w-[min(26rem,92vw)] overflow-y-auto rounded-2xl border border-border-subtle bg-bg-surface p-0 text-text-primary backdrop:bg-bg-base/70 backdrop:backdrop-blur-md"
+      title="Revisá tu mail"
+      description="Te mandamos un código de 6 dígitos para confirmar tu cuenta."
     >
-      <div className="relative p-6">
-        <button
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-          aria-label="Cerrar"
-          className="absolute right-3 top-3 z-10 rounded-full bg-bg-elevated/80 p-2 text-text-muted transition-colors hover:bg-bg-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+            Código de verificación
+          </p>
+          <CodeSlots
+            value={code}
+            onChange={(value) => {
+              setCode(value)
+              setFieldError('')
+              if (status !== 'idle') setStatus('idle')
+            }}
+            onComplete={(value) => setCode(value)}
+            status={status}
+            autoFocus
+            slotSize={42}
+            gap={6}
+            accentColor="#f2b263"
+            slotColor="#221428"
+            digitColor="#f7f0e4"
+            inkColor="#f7f0e4"
+            dangerColor="#ff7a88"
+            ariaLabel="Código de verificación de 6 dígitos"
+          />
+          {fieldError ? (
+            <p role="alert" className="text-xs text-danger">
+              {fieldError}
+            </p>
+          ) : null}
+        </div>
 
-        <h2 id="verification-title" className="pr-10 text-xl font-bold">
-          Verificación de Código
-        </h2>
-        <p className="mt-1 text-sm text-text-muted">
-          Ingresa el código de verificación que se ha enviado a tu correo.
-        </p>
-
-        {/* Los ids usan el prefijo "verification-" (y el h2 "verification-title") para
-            no chocar con los ids equivalentes de Login. */}
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="verification-code" className="mb-1.5 block text-xs font-medium text-text-muted">
-                Código de Verificación
-              </label>
-              <input
-                id="verification-code"
-                name="code"
-                type="text"
-                required
-                autoComplete="off"
-                placeholder="Ingresa el código"
-                className="w-full rounded-xl border border-border-subtle bg-bg-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40"
-              />
-            </div>
-          <div>
-            <label htmlFor="verification-email" className="mb-1.5 block text-xs font-medium text-text-muted">
-              Email
-            </label>
-            <input
-              ref={emailRef}
+        <Field label="Email" htmlFor="verification-email" error={errors.email?.message}>
+          <div className="relative">
+            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">
+              <HugeiconsIcon icon={Mail01Icon} size={16} />
+            </span>
+            <TextInput
               id="verification-email"
-              name="email"
               type="email"
-              required
               autoComplete="email"
               placeholder="tu@email.com"
-              defaultValue={defaultEmail ?? ''}
-              className="w-full rounded-xl border border-border-subtle bg-bg-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40"
+              className="pl-10"
+              invalid={Boolean(errors.email)}
+              {...register('email', {
+                required: 'Ingresá el email con el que te registraste.',
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: 'El email no parece válido.',
+                },
+              })}
             />
           </div>
+        </Field>
 
-          {error && (
-            <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-xl bg-violet-deep py-3 font-semibold text-text-primary transition-colors hover:bg-violet-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40 disabled:opacity-60">
-            {isSubmitting ? "Verificando..." : "Ingresar Código"}
-          </button>
-        </form>
-
-        <div className="mt-4 border-t border-border-subtle pt-4">
-          <button
-            type="button"
-            onClick={() => onLogin?.()}
-            className="w-full rounded-xl border border-border-subtle py-2.5 text-sm font-medium text-aqua-light transition-colors hover:border-aqua-light/60 hover:text-cyan-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua-light/40"
+        {serverError ? (
+          <p
+            role="alert"
+            className="rounded-xl border border-danger/35 bg-danger/10 px-3.5 py-3 text-sm text-danger"
           >
-            ¿Ya ingresaste el código? Volvé para iniciar sesión!
-          </button>
-        </div>
+            {serverError}
+          </p>
+        ) : null}
+
+        <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
+          {isSubmitting ? 'Verificando…' : 'Verificar cuenta'}
+          {!isSubmitting ? <HugeiconsIcon icon={ArrowRight01Icon} size={17} /> : null}
+        </Button>
+      </form>
+
+      <div className="mt-5 border-t border-line/70 pt-5 text-center text-sm text-muted">
+        ¿Ya verificaste tu mail?{' '}
+        <button
+          type="button"
+          onClick={() => onLogin?.()}
+          className="cursor-pointer font-semibold text-gold underline-offset-4 hover:underline"
+        >
+          Iniciá sesión
+        </button>
       </div>
-    </dialog>
+    </Modal>
   )
 }
 

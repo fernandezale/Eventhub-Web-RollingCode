@@ -1,232 +1,339 @@
-import { useState, type FC } from 'react';
-import { placeholderEvents } from '../data/PlaceholderEvents';
-import { EventsCarousel } from '../components/EventCarrusel';
-import SponsorsCarousel from '../components/SponsorsCarousel';
-import { SPONSORS } from '../data/sponsors';
-import type { Event } from '../types/event';
-import EventDetail from '../components/EventDetail';
-import  EventsGrid  from '../components/EventsGrid';
+import { useState, type CSSProperties, type FC } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  ArrowRight01Icon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  Location01Icon,
+  Mail01Icon,
+  QrCodeIcon,
+  SparklesIcon,
+  Ticket01Icon,
+} from '@hugeicons/core-free-icons'
+import { placeholderEvents } from '../data/PlaceholderEvents'
+import { EventsCarousel } from '../components/EventCarrusel'
+import SponsorsCarousel from '../components/SponsorsCarousel'
+import { SPONSORS } from '../data/sponsors'
+import type { Event } from '../types/event'
+import EventDetail from '../components/EventDetail'
+import EventsGrid from '../components/EventsGrid'
+import { formatEventDate, formatPrice } from '../utils/eventFormatters'
+import { Badge, Button, SectionHeading } from '../components/ui'
+import BlurText from '../components/reactbits/BlurText'
+import TearTicket from '../components/reactbits/TearTicket'
+import SpotlightCard from '../components/reactbits/SpotlightCard'
+import TiltedCard from '../components/reactbits/TiltedCard'
+import CountUp from '../components/reactbits/CountUp'
+import Noise from '../components/reactbits/Noise'
 
-const FEATURED_EVENTS = placeholderEvents.slice(0, 6);
+const FEATURED_EVENTS = placeholderEvents.slice(0, 6)
+
+const STEPS = [
+  {
+    step: '01',
+    title: 'Elegí tu fecha',
+    desc: 'Recorré la cartelera, filtrá por lo que te gusta y mirá el detalle de cada evento.',
+  },
+  {
+    step: '02',
+    title: 'Comprá en dos minutos',
+    desc: 'Elegís tus entradas y recibís la confirmación en tu mail al instante.',
+  },
+  {
+    step: '03',
+    title: 'Entrá con tu QR',
+    desc: 'Mostrás tu entrada desde el celular en la puerta y pasás sin demoras.',
+  },
+]
 
 const HomePage: FC = () => {
-
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
-  
-  const handleSelectEvent = (event: Event) => {
-    setSelectedEvent(event);
-  };
+  const mainEvent = placeholderEvents[0]
 
-  const mainEvent = FEATURED_EVENTS[0];
+  const handleSelectEvent = (event: Event) => setSelectedEvent(event)
 
   return (
-    <div className="selection:bg-mint-neon selection:text-bg-base">
+    <div className="overflow-hidden">
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border-subtle pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-24 lg:pb-28">
-        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-violet-deep/30 blur-[130px]" />
-        <div className="pointer-events-none absolute top-1/3 right-0 h-96 w-96 rounded-full bg-teal-mint/15 blur-[140px]" />
+      <section className="relative border-b border-line/70 pt-10 pb-16 sm:pt-14 lg:pt-20 lg:pb-24">
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-40 -left-32 h-[32rem] w-[32rem] rounded-full bg-berry/25 blur-[130px]" />
+          <div className="absolute top-1/3 -right-24 h-[26rem] w-[26rem] rounded-full bg-gold/10 blur-[120px]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+        </div>
+        <Noise opacity={0.07} size={0.9} blendMode="overlay" className="opacity-70" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
           <div className="lg:col-span-7">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-surface px-3.5 py-1.5 text-xs font-semibold tracking-wider text-aqua-light uppercase">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-mint-neon motion-reduce:animate-none" />
-              Ticketing &amp; Community
-            </div>
+            <Badge tone="gold" className="mb-6">
+              <HugeiconsIcon icon={SparklesIcon} size={13} />
+              Agenda 2027 · Rosario y alrededores
+            </Badge>
 
-            <h1 className="text-5xl leading-[1.04] font-black tracking-tight sm:text-6xl lg:text-7xl">
-              Comprás acá,{' '}
-              <span className="bg-linear-to-r from-violet-mid via-cyan-bright to-mint-neon bg-clip-text text-transparent">
-                Entrás con la app.
+            <h1 className="font-display text-5xl leading-[0.96] font-extrabold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
+              <BlurText
+                text="La noche empieza"
+                animateBy="words"
+                direction="bottom"
+                delay={140}
+                trigger="load"
+                blur={8}
+                className="justify-start font-display text-5xl leading-[0.96] font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-7xl"
+              />
+              <span className="mt-1 block font-serif text-[1.12em] leading-[0.9] font-normal tracking-tight text-gold italic">
+                cuando vos decís.
               </span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-text-muted sm:text-xl">
-              Usá el mismo mail y encontrá tu entrada con su QR dinámico al
-              instante. Fiestas, festivales y shows en un solo lugar.
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              Recitales, festivales, teatro y ferias en un solo lugar. Comprá tu
+              entrada online y llevala siempre en el celular.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#eventos"
-                className="rounded-full bg-mint-neon px-7 py-3.5 text-sm font-bold text-bg-base shadow-lg shadow-mint-neon/30 transition-transform hover:scale-105 hover:bg-mint-soft"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-berry px-6 text-sm font-semibold text-cream shadow-glow transition-colors hover:bg-berry-dark"
               >
                 Explorar eventos
+                <HugeiconsIcon icon={ArrowRight01Icon} size={17} />
               </a>
               <a
-                href="#app"
-                className="rounded-full border border-border-subtle bg-bg-elevated px-7 py-3.5 text-sm font-semibold text-text-primary transition-colors hover:border-cyan-bright hover:text-cyan-bright"
+                href="#como-funciona"
+                className="inline-flex h-12 items-center rounded-full border border-line bg-elevated/60 px-6 text-sm font-semibold text-cream transition-colors hover:border-gold/50 hover:text-gold"
               >
-                Descargá la app
+                Cómo funciona
               </a>
             </div>
+
+            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-line/60 pt-7">
+              <div>
+                <dt className="text-[10px] font-semibold tracking-widest text-muted uppercase">
+                  Eventos activos
+                </dt>
+                <dd className="mt-0.5 font-display text-3xl font-bold text-cream">
+                  <CountUp to={120} suffix="+" duration={1.8} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-semibold tracking-widest text-muted uppercase">
+                  Venues aliados
+                </dt>
+                <dd className="mt-0.5 font-display text-3xl font-bold text-cream">
+                  <CountUp to={38} duration={1.8} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-semibold tracking-widest text-muted uppercase">
+                  Entradas emitidas
+                </dt>
+                <dd className="mt-0.5 font-display text-3xl font-bold text-cream">
+                  <CountUp to={12} suffix="k" duration={1.8} />
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Evento principal */}
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-sm rounded-3xl border border-border-subtle bg-bg-surface p-5 shadow-2xl sm:p-6">
-              <div className="flex items-center justify-between border-b border-dashed border-border-subtle pb-3 sm:pb-4">
-                <div className="min-w-0">
-                  <span className="text-xs font-bold tracking-widest text-mint-neon uppercase">
-                    EVENTO PRINCIPAL
+          <div className="flex justify-center lg:col-span-5">
+            <div className="relative w-full max-w-[460px]">
+              <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-berry/20 via-transparent to-gold/10 blur-2xl" />
+              <TearTicket
+                width={460}
+                height={280}
+                stubSize={118}
+                radius={20}
+                border
+                borderColor="rgba(242,178,99,0.35)"
+                background="#160d1b"
+                color="#f7f0e4"
+                stubBackground="#e11d5b"
+                image={mainEvent.image}
+                imageAlt={mainEvent.title}
+                scrim
+                ariaLabel="Rasgar el talón de la entrada destacada"
+                stub={
+                  <div className="flex h-full flex-col items-center justify-center gap-2 px-3 text-center text-cream">
+                    <HugeiconsIcon icon={Ticket01Icon} size={22} />
+                    <span className="text-[10px] font-bold tracking-[0.2em] uppercase">
+                      Admit one
+                    </span>
+                    <span className="font-serif text-lg italic">TICKETO</span>
+                    <span className="font-mono text-[9px] tracking-widest opacity-80">
+                      #EVH-001
+                    </span>
+                  </div>
+                }
+              >
+                <div className="flex h-full flex-col justify-end p-5">
+                  <span className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/45 bg-ink/75 px-2.5 py-1 text-[10px] font-bold tracking-widest text-gold uppercase backdrop-blur-sm">
+                    Evento destacado
                   </span>
-                  <h3 className="mt-1 truncate text-base font-extrabold text-text-primary sm:text-lg">
+                  <h2 className="font-display text-2xl leading-tight font-bold text-cream">
                     {mainEvent.title}
-                  </h3>
-                  <p className="truncate text-xs text-text-muted">
-                    {mainEvent.category ?? 'Otros'}
+                  </h2>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-cream/85">
+                    <HugeiconsIcon icon={Calendar03Icon} size={14} />
+                    {formatEventDate(mainEvent.date)}
+                  </p>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-cream/85">
+                    <HugeiconsIcon icon={Location01Icon} size={14} />
+                    {mainEvent.location.split(',')[0]}
+                  </p>
+                  <p className="mt-3 font-display text-xl font-bold text-gold">
+                    {formatPrice(mainEvent.price)}
                   </p>
                 </div>
-                <span className="ml-3 shrink-0 rounded-lg border border-violet-mid/50 bg-violet-deep/40 px-2 py-0.5 text-[10px] font-bold text-mint-soft sm:px-2.5 sm:py-1 sm:text-xs">
-                  VIP PASS
-                </span>
-              </div>
-
-              <div className="my-4 flex flex-col items-center justify-center rounded-2xl border border-border-subtle bg-bg-base p-4 sm:my-6 sm:p-6">
-                <div
-                  aria-hidden="true"
-                  className="grid h-28 w-28 grid-cols-5 gap-1 rounded-xl bg-text-primary p-2 sm:h-36 sm:w-36 sm:gap-1.5 sm:p-3"
-                >
-                  {Array.from({ length: 25 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className={`rounded-xs ${
-                        [0, 1, 2, 4, 5, 6, 10, 12, 14, 18, 20, 22, 23, 24].includes(i)
-                          ? 'bg-bg-base'
-                          : 'bg-transparent'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="mt-2 font-mono text-xs tracking-widest text-cyan-bright sm:mt-3">
-                  #EVH-9842-QR
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between text-[11px] text-text-muted sm:text-xs">
-                <span>{mainEvent.location}</span>
-                <span className="font-semibold text-mint-neon">● QR Activo</span>
-              </div>
+              </TearTicket>
+              <p className="mt-4 text-center text-xs text-muted/80">
+                Arrastrá el talón para desprenderlo ✦
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <EventsCarousel
-        events={FEATURED_EVENTS}
-        onSelectEvent={handleSelectEvent}
-      />
-      {selectedEvent && (
-        <EventDetail event={selectedEvent} onClose={() => setSelectedEvent(null)} />
-      )}
+      {/* Ticker editorial */}
+      <div className="border-b border-line/70 bg-berry py-3 text-cream">
+        <div className="flex overflow-hidden whitespace-nowrap">
+          <div className="animate-marquee flex shrink-0 items-center gap-8 pr-8 font-display text-sm font-semibold tracking-widest uppercase">
+            {Array.from({ length: 2 }).flatMap((_, copy) =>
+              ['Recitales', 'Festivales', 'Teatro', 'Ferias', 'Stand up', 'Electrónica', 'Comunidad'].map(
+                (item) => (
+                  <span key={`${copy}-${item}`} className="flex items-center gap-8">
+                    {item}
+                    <span aria-hidden="true" className="text-gold">✦</span>
+                  </span>
+                ),
+              ),
+            )}
+          </div>
+        </div>
+      </div>
 
+      <EventsCarousel events={FEATURED_EVENTS} onSelectEvent={handleSelectEvent} />
+
+      {selectedEvent ? (
+        <EventDetail event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+      ) : null}
 
       <EventsGrid onSelectEvent={handleSelectEvent} />
-      
 
+      {/* Cómo funciona */}
       <section
         id="como-funciona"
-        className="border-y border-border-subtle bg-bg-surface/60 py-20"
+        className="relative border-y border-line/70 bg-surface/70 py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12">
-            <span className="text-xs font-bold tracking-widest text-teal-mint uppercase">
-              Simple y seguro
-            </span>
-            <h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
-              Así funciona
-            </h2>
-          </div>
+          <SectionHeading
+            eyebrow="Simple y seguro"
+            title="Así funciona"
+            description="De la cartelera a la puerta del evento, sin vueltas."
+          />
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                step: '01',
-                title: 'En la web, tu compra',
-                desc: 'Elegís tu evento, comprás y te llega la confirmación al instante por mail.',
-                accent: 'from-violet-deep to-iris-soft',
-              },
-              {
-                step: '02',
-                title: 'En la app, tu entrada',
-                desc: 'Descargás la app, entrás con el mismo mail de la compra ¡y listo, tu entrada está ahí!',
-                accent: 'from-indigo-blue to-cyan-bright',
-              },
-              {
-                step: '03',
-                title: 'En la puerta, tu QR',
-                desc: 'Llegás, mostrás tu QR desde la app, lo escanean y entrás sin demoras.',
-                accent: 'from-teal-mint to-mint-neon',
-              },
-            ].map((item) => (
-              <div
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {STEPS.map((item) => (
+              <SpotlightCard
                 key={item.step}
-                className="relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-base p-8 transition-colors hover:border-iris-soft"
+                theme="dark"
+                spotlightColor="#f2b263"
+                intensity={0.16}
+                borderGlow={0.45}
+                className="!rounded-2xl !p-6"
+                style={
+                  {
+                    '--spotlight-card-surface': '#160d1b',
+                    '--spotlight-card-border': '#3a2942',
+                    '--spotlight-card-shadow': 'none',
+                  } as CSSProperties
+                }
               >
-                <span
-                  className={`bg-linear-to-r ${item.accent} bg-clip-text font-mono text-4xl font-black text-transparent`}
-                >
-                  {item.step}
-                </span>
-                <h3 className="mt-4 text-xl font-extrabold text-text-primary">
+                <span className="font-serif text-4xl text-gold italic">{item.step}</span>
+                <h3 className="mt-4 font-display text-xl font-bold text-cream">
                   {item.title}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-text-muted">
-                  {item.desc}
-                </p>
-              </div>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{item.desc}</p>
+              </SpotlightCard>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Banner */}
-      <section id="app" className="py-20">
+      {/* Banner app */}
+      <section id="app" className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-border-subtle bg-linear-to-br from-bg-elevated via-bg-surface to-violet-deep/30 p-8 sm:p-12 lg:p-16">
-            <div className="pointer-events-none absolute -right-20 -bottom-20 h-80 w-80 rounded-full bg-mint-neon/15 blur-[100px]" />
-
-            <div className="relative z-10 max-w-2xl">
-              <span className="inline-block rounded-full border border-teal-mint/40 bg-teal-mint/10 px-3.5 py-1 text-xs font-bold tracking-wider text-mint-neon uppercase">
-                MOBILE APP
-              </span>
-              <h2 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">
-                Tu entrada, en la app.
+          <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] border border-line bg-gradient-to-br from-elevated via-surface to-berry-dark/30 p-7 sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:p-14">
+            <div>
+              <Badge tone="mint" className="mb-4">
+                <HugeiconsIcon icon={Mail01Icon} size={13} />
+                Tu entrada, siempre a mano
+              </Badge>
+              <h2 className="font-display text-4xl leading-[1.02] font-bold tracking-tight sm:text-5xl">
+                Compraste, te llegó al mail.
+                <span className="block font-serif font-normal text-gold italic">
+                  Y también al celular.
+                </span>
               </h2>
-              <p className="mt-4 text-base text-text-muted sm:text-lg">
-                Abrí{' '}
-                <strong className="text-text-primary">Mis Tickets</strong> y
-                encontrá tu QR cuando lo necesites. Transferí entradas a tus
-                amigos o revendelas de forma oficial.
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+                Guardá tu QR en el teléfono y mostralo en la puerta. Sin
+                imprimir, sin filas, sin buscar mails a las apuradas.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-4">
-                <button
-                  type="button"
-                  className="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-base px-6 py-3.5 text-left transition-all hover:border-mint-neon"
-                >
-                  <div>
-                    <div className="text-[10px] text-text-muted uppercase">
-                      Disponible en
-                    </div>
-                    <div className="text-sm font-bold text-text-primary">
-                      Google Play
-                    </div>
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  className="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-base px-6 py-3.5 text-left transition-all hover:border-mint-neon"
-                >
-                  <div>
-                    <div className="text-[10px] text-text-muted uppercase">
-                      Descargalo en
-                    </div>
-                    <div className="text-sm font-bold text-text-primary">
-                      App Store
-                    </div>
-                  </div>
-                </button>
+              <ul className="mt-6 grid gap-2.5 text-sm text-cream/90 sm:grid-cols-2">
+                {[
+                  'QR dinámico en cada entrada',
+                  'Confirmación instantánea por mail',
+                  'Transferí entradas a amigos',
+                  'Recordatorios antes del evento',
+                ].map((feature) => (
+                  <li key={feature} className="flex items-center gap-2">
+                    <HugeiconsIcon icon={CheckmarkCircle02Icon} size={17} className="shrink-0 text-mint" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Button variant="secondary" type="button" disabled>
+                  Próximamente en Google Play
+                </Button>
+                <Button variant="ghost" type="button" disabled>
+                  Próximamente en App Store
+                </Button>
               </div>
+            </div>
+
+            <div className="flex justify-center">
+              <TiltedCard
+                imageSrc="/images/events/event-11.webp"
+                altText="Festival de música electrónica"
+                containerHeight={390}
+                containerWidth={310}
+                imageHeight={390}
+                imageWidth={310}
+                scaleOnHover={1.03}
+                rotateAmplitude={7}
+                showTooltip={false}
+                displayOverlayContent
+                overlayContent={
+                  <div className="flex h-full w-full flex-col justify-between p-5">
+                    <div className="flex items-center justify-between">
+                      <Badge tone="gold">TICKETO PASS</Badge>
+                      <span className="rounded-full bg-berry px-2.5 py-1 font-mono text-[10px] font-bold text-cream">
+                        #0042
+                      </span>
+                    </div>
+                    <div className="mx-auto grid size-32 place-items-center rounded-2xl bg-cream p-3 text-ink shadow-card">
+                      <HugeiconsIcon icon={QrCodeIcon} size={100} strokeWidth={1.4} />
+                    </div>
+                    <div className="rounded-xl bg-ink/70 p-3 backdrop-blur-md">
+                      <p className="text-[10px] tracking-widest text-gold uppercase">
+                        Festival electrónico del sur
+                      </p>
+                      <p className="mt-0.5 text-xs text-cream/85">Sáb 14 · 22:00 · Predio Costanera</p>
+                    </div>
+                  </div>
+                }
+              />
             </div>
           </div>
         </div>
@@ -234,7 +341,7 @@ const HomePage: FC = () => {
 
       <SponsorsCarousel sponsors={SPONSORS} />
     </div>
-  );
-};
+  )
+}
 
-export default HomePage;
+export default HomePage
