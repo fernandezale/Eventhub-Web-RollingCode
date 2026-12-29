@@ -49,7 +49,7 @@ const HeroLightTunnelBackground = () => {
               size={1.1}
               glow={1}
               brightness={1}
-              opacity={0.8}
+              opacity={0.7}
               mouseInteraction={false}
               clickSurge={false}
               intro
