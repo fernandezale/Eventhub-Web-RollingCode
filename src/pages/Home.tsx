@@ -45,7 +45,6 @@ type EventsStatus = 'loading' | 'ready' | 'error'
 
 const STEPS = [
   {
-    number: '01',
     icon: Compass01Icon,
     title: 'Explorá la cartelera',
     description:
@@ -58,7 +57,6 @@ const STEPS = [
     ],
   },
   {
-    number: '02',
     icon: EyeIcon,
     title: 'Revisá cada fecha',
     description:
@@ -71,7 +69,6 @@ const STEPS = [
     ],
   },
   {
-    number: '03',
     icon: Ticket01Icon,
     title: 'Reservá tus entradas',
     description:
@@ -421,7 +418,7 @@ const HomePage: FC = () => {
               const Icon = item.icon
               return (
                 <SpotlightCard
-                  key={item.number}
+                  key={item.title}
                   theme="dark"
                   spotlightColor={item.available ? '#4ea8de' : '#6930c3'}
                   intensity={0.11}
@@ -432,14 +429,9 @@ const HomePage: FC = () => {
                   style={spotlightCardStyle}
                 >
                   <article className="flex h-full flex-col p-5 sm:p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-ink text-cyan-accent">
-                        <HugeiconsIcon icon={Icon} size={20} strokeWidth={1.8} />
-                      </span>
-                      <span className="font-mono text-xs tracking-[0.2em] text-fg/35">
-                        {item.number}
-                      </span>
-                    </div>
+                    <span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-ink text-cyan-accent">
+                      <HugeiconsIcon icon={Icon} size={20} strokeWidth={1.8} />
+                    </span>
 
                     <h3 className="mt-5 text-xl font-bold tracking-[-0.02em] text-fg">
                       {item.title}
