@@ -18,10 +18,13 @@ export type AuthContextType = {
     password: string
   }) => Promise<void>
   verifyEmail: (credentials: { email: string; code: string }) => Promise<void>
+  updateProfile: (username: string) => Promise<void>
 }
 
-const API_BASE =
-  import.meta.env.VITE_API_URL ?? 'https://eventhub-event-rollingcode-backend.onrender.com'
+const API_BASE = (
+  import.meta.env.VITE_API_URL ??
+  'https://eventhub-event-rollingcode-backend.onrender.com'
+).replace(/\/+$/, '')
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 

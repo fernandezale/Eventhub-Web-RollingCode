@@ -6,6 +6,12 @@ const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   year: "numeric",
 })
 
+const shortDateFormatter = new Intl.DateTimeFormat("es-AR", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+})
+
 const timeFormatter = new Intl.DateTimeFormat("es-AR", {
   hour: "2-digit",
   minute: "2-digit",
@@ -28,6 +34,12 @@ export const formatEventDate = (date: string) => {
   const eventDate = new Date(date)
   return `${dateFormatter.format(eventDate)} · ${timeFormatter.format(eventDate)}`
 }
+
+export const formatEventDay = (date: string) =>
+  shortDateFormatter.format(new Date(date))
+
+export const formatEventTime = (date: string) =>
+  timeFormatter.format(new Date(date))
 
 export const formatPrice = (price: number) => priceFormatter.format(price)
 
