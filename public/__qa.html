@@ -1,0 +1,187 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0a0a0a;
+      }
+      iframe {
+        border: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+      }
+      .slow {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="frame"></iframe>
+    <img class="slow" src="http://127.0.0.1:8765/slow.png" alt="" />
+    <script>
+      const params = new URLSearchParams(location.search)
+      const frame = document.getElementById('frame')
+      const path = params.get('path') || '/'
+      const base = params.get('base') || 'http://127.0.0.1:5173'
+      const scroll = params.get('scroll')
+      const action = params.get('action')
+      frame.src = base + path
+      const setValue = (input, value) => {
+        const setter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype,
+          'value',
+        ).set
+        setter.call(input, value)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      frame.addEventListener('load', () => {
+        if (params.get('rect')) {
+          setTimeout(() => {
+            const doc = frame.contentDocument
+            const win = frame.contentWindow
+            const ticket = doc.querySelector('[style*="--tt-w"]')
+            const h1 = doc.querySelector('h1')
+            const root = doc.documentElement
+            const r = (el) => {
+              if (!el) return null
+              const b = el.getBoundingClientRect()
+              return {
+                x: +b.x.toFixed(1),
+                y: +b.y.toFixed(1),
+                w: +b.width.toFixed(1),
+                h: +b.height.toFixed(1),
+                right: +b.right.toFixed(1),
+              }
+            }
+            const info = {
+              inner: [win.innerWidth, win.innerHeight],
+              scrollW: root.scrollWidth,
+              clientW: root.clientWidth,
+              h1: r(h1),
+              ticket: r(ticket),
+              ticketStyle: ticket && ticket.getAttribute('style'),
+            }
+            const box = doc.createElement('pre')
+            box.style.cssText =
+              'position:fixed;top:8px;left:8px;z-index:999;background:#fff;color:#000;padding:8px;font:11px monospace;white-space:pre-wrap;max-width:95vw'
+            box.textContent = JSON.stringify(info, null, 2)
+            doc.body.appendChild(box)
+          }, 1000)
+        }
+        if (params.get('probe')) {
+          setTimeout(() => {
+            const doc = frame.contentDocument
+            const canvas = doc && doc.querySelector('canvas')
+            const gl = canvas && (canvas.getContext('webgl2') || canvas.getContext('webgl'))
+            let pixels = null
+            if (gl && canvas) {
+              const w = canvas.width
+              const h = canvas.height
+              const buf = new Uint8Array(w * h * 4)
+              gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf)
+              let nonZero = 0
+              let maxSum = 0
+              let bright = 0
+              for (let i = 0; i < buf.length; i += 4) {
+                const sum = buf[i] + buf[i + 1] + buf[i + 2]
+                if (sum > 36) bright++
+                if (sum > 0) nonZero++
+                if (sum > maxSum) maxSum = sum
+              }
+              pixels = { nonZero, bright, maxSum, err: gl.getError() }
+            }
+            const info = {
+              canvas: !!canvas,
+              width: canvas && canvas.width,
+              height: canvas && canvas.height,
+              gl: !!gl,
+              lost: gl && gl.isContextLost(),
+              version: gl && gl.getParameter(gl.VERSION),
+              pixels,
+            }
+            const box = doc.createElement('pre')
+            box.style.cssText =
+              'position:fixed;top:8px;left:8px;z-index:99;background:#fff;color:#000;padding:8px;font:12px monospace;white-space:pre-wrap;max-width:90vw'
+            box.textContent = JSON.stringify(info, null, 2)
+            doc.body.appendChild(box)
+          }, 1000)
+        }
+        const doc = frame.contentDocument
+        const wait = (ms) =>
+          new Promise((resolve) => {
+            setTimeout(resolve, ms)
+          })
+        const clickBuy = () => {
+          const buttons = Array.from(doc.querySelectorAll('button'))
+          const btn = buttons.find((b) => b.textContent.trim().startsWith('Comprar'))
+          if (btn) btn.click()
+          return !!btn
+        }
+        if (action === 'buy' || action === 'buy-login') {
+          setTimeout(() => {
+            window.__clickedBuy = clickBuy()
+            if (action === 'buy-login') {
+              setTimeout(() => {
+                const dialog = doc.querySelector('dialog[open]')
+                if (!dialog) return
+                const inputs = dialog.querySelectorAll('input')
+                if (inputs[0]) setValue(inputs[0], 'lenith@example.com')
+                if (inputs[1]) setValue(inputs[1], 'secreto123')
+                const submit = Array.from(dialog.querySelectorAll('button')).find((b) =>
+                  b.textContent.includes('Ingresar'),
+                )
+                if (submit) submit.click()
+              }, 350)
+            }
+          }, 400)
+        }
+        if (action === 'login-panel') {
+          setTimeout(() => {
+            const dialog = doc.querySelector('dialog[open]')
+            if (!dialog) return
+            const inputs = dialog.querySelectorAll('input')
+            if (inputs[0]) setValue(inputs[0], 'lenith@example.com')
+            if (inputs[1]) setValue(inputs[1], 'secreto123')
+            const submit = Array.from(dialog.querySelectorAll('button')).find((b) =>
+              b.textContent.includes('Ingresar'),
+            )
+            if (submit) submit.click()
+          }, 350)
+        }
+        if (scroll) {
+          setTimeout(() => {
+            const el = doc.querySelector(scroll)
+            if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
+          }, 900)
+        }
+        if (params.get('debug')) {
+          setTimeout(() => {
+            const dbg = document.createElement('pre')
+            dbg.style.cssText =
+              'position:fixed;bottom:8px;left:8px;z-index:99;background:#fff;color:#000;padding:8px;font:11px monospace;max-width:90vw;white-space:pre-wrap'
+            dbg.textContent = JSON.stringify({
+              action,
+              clickedBuy: window.__clickedBuy,
+              href: frame.contentWindow.location.href,
+              buttons: Array.from(frame.contentDocument.querySelectorAll('button'))
+                .map((b) => b.textContent.trim().slice(0, 30))
+                .slice(0, 12),
+              dialog: !!frame.contentDocument.querySelector('dialog[open]'),
+            })
+            document.body.appendChild(dbg)
+          }, 1800)
+        }
+        void wait
+      })
+    </script>
+  </body>
+</html>

@@ -13,7 +13,7 @@ export const placeholderEvents: Event[] = [
     capacity: 200,
     availableTickets: 120,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-001/800/450",
+    image: "/images/events/event-01.webp",
   },
   {
     _id: "evt-002",
@@ -27,7 +27,7 @@ export const placeholderEvents: Event[] = [
     capacity: 1000,
     availableTickets: 800,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-002/800/450",
+    image: "/images/events/event-02.webp",
   },
   {
     _id: "evt-003",
@@ -41,7 +41,7 @@ export const placeholderEvents: Event[] = [
     capacity: 400,
     availableTickets: 300,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-003/800/450",
+    image: "/images/events/event-03.webp",
   },
   {
     _id: "evt-004",
@@ -55,7 +55,7 @@ export const placeholderEvents: Event[] = [
     capacity: 100,
     availableTickets: 80,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-004/800/450",
+    image: "/images/events/event-04.webp",
   },
   {
     _id: "evt-005",
@@ -69,7 +69,7 @@ export const placeholderEvents: Event[] = [
     capacity: 300,
     availableTickets: 200,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-005/800/450",
+    image: "/images/events/event-05.webp",
   },
   {
     _id: "evt-006",
@@ -83,7 +83,7 @@ export const placeholderEvents: Event[] = [
     capacity: 80,
     availableTickets: 60,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-006/800/450",
+    image: "/images/events/event-06.webp",
   },
   {
     _id: "evt-007",
@@ -97,7 +97,7 @@ export const placeholderEvents: Event[] = [
     capacity: 60,
     availableTickets: 45,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-007/800/450",
+    image: "/images/events/event-07.webp",
   },
   {
     _id: "evt-008",
@@ -111,7 +111,7 @@ export const placeholderEvents: Event[] = [
     capacity: 50,
     availableTickets: 40,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-008/800/450",
+    image: "/images/events/event-15.webp",
   },
   {
     _id: "evt-009",
@@ -125,7 +125,7 @@ export const placeholderEvents: Event[] = [
     capacity: 600,
     availableTickets: 500,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-009/800/450",
+    image: "/images/events/event-13.webp",
   },
   {
     _id: "evt-010",
@@ -139,7 +139,7 @@ export const placeholderEvents: Event[] = [
     capacity: 1200,
     availableTickets: 1000,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-010/800/450",
+    image: "/images/events/event-14.webp",
   },
   {
     _id: "evt-011",
@@ -153,7 +153,7 @@ export const placeholderEvents: Event[] = [
     capacity: 400,
     availableTickets: 0,
     isActive: true,
-    image: "https://picsum.photos/seed/eventhub-011/800/450",
+    image: "/images/events/event-11.webp",
   },
   {
     _id: "evt-012",
@@ -167,7 +167,7 @@ export const placeholderEvents: Event[] = [
     capacity: 300,
     availableTickets: 0,
     isActive: false,
-    image: "https://picsum.photos/seed/eventhub-012/800/450",
+    image: "/images/events/event-12.webp",
   },
 ]
 
