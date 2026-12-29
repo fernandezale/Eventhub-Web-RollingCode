@@ -32,7 +32,7 @@ import {
   statusLabel,
 } from '../utils/eventFormatters'
 import { Button, SectionHeading, cn, spotlightCardStyle } from '../components/ui'
-import HeroFluxBackground from '../components/HeroFluxBackground'
+import HeroLightTunnelBackground from '../components/HeroLightTunnelBackground'
 import FaqAccordion, { type FaqItem } from '../components/FaqAccordion'
 import BlurText from '../components/reactbits/BlurText'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
@@ -214,7 +214,7 @@ const HomePage: FC = () => {
     <div className="overflow-hidden">
       {/* Hero */}
       <section className="relative isolate overflow-hidden border-b border-line">
-        <HeroFluxBackground />
+        <HeroLightTunnelBackground />
 
         <div className="relative z-10 mx-auto flex max-w-7xl items-center px-4 py-14 sm:px-6 sm:py-20 lg:min-h-[calc(100svh-4.25rem)] lg:px-8 lg:py-24">
           <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-10">
