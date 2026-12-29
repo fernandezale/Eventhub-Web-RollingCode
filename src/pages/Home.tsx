@@ -123,22 +123,27 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: '¿Cómo puedo pagar mi entrada?',
     answer:
-      'Definir la política de pagos: medios aceptados, cuotas, recargos y confirmación de la compra.',
+      'Podés pagar con Mercado Pago (dinero en cuenta, débito o crédito), con tarjeta internacional a través de Stripe o por transferencia bancaria. Con Mercado Pago y Stripe la confirmación es inmediata; las transferencias se acreditan dentro de las 24 horas hábiles y hasta entonces la reserva queda pendiente. Hay hasta 3 cuotas sin interés con tarjetas seleccionadas y los recargos en cuotas dependen de la promoción vigente del banco.',
   },
   {
     question: '¿Cómo recibo mi entrada?',
     answer:
-      'Definir la política de envío: por mail, en la app o en un portal, y los plazos de entrega.',
+      'Cuando se confirma el pago te enviamos la entrada digital por mail con su código QR y también queda disponible en tu panel de Ticketo. Si no la encontrás, revisá las carpetas de spam o promociones y escribinos. No hace falta imprimirla: podés mostrarla directamente desde el celular.',
   },
   {
     question: '¿Puedo devolver o cambiar una entrada?',
     answer:
-      'Definir la política de devoluciones, cambios y reembolsos, incluyendo plazos y condiciones.',
+      'Sí. Podés pedir la devolución hasta 72 horas antes del evento y te reintegramos el 100% del valor de la entrada menos la comisión del servicio, en el mismo medio de pago, dentro de los 10 días hábiles. Los cambios de función se pueden hacer hasta 48 horas antes, sujetos a disponibilidad. Si el evento se cancela o se reprograma, la devolución es total y sin cargos.',
   },
   {
     question: '¿Cómo se accede al evento?',
     answer:
-      'Definir la política de acceso: QR, documento, acreditación y horarios de ingreso.',
+      'Presentá el QR de tu entrada desde el celular junto con tu DNI o documento equivalente en la puerta. Las puertas abren una hora antes del horario indicado y recomendamos llegar con 30 minutos de anticipación. Salvo que el evento indique lo contrario, los menores de 18 años deben ingresar acompañados por un adulto responsable.',
+  },
+  {
+    question: '¿Cómo envío un reclamo?',
+    answer:
+      'Escribinos a reclamos@ticketo.com.ar con tu nombre, el número de compra y el evento. Respondemos todos los mensajes dentro de las 48 horas hábiles. También podés gestionar cancelaciones y cambios desde tu panel o por el mismo correo.',
   },
 ]
 
@@ -631,7 +636,7 @@ const HomePage: FC = () => {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             title="Preguntas frecuentes"
-            description="Las políticas están pendientes de definición; cada respuesta muestra el TODO correspondiente."
+            description="Todo lo que necesitás saber sobre pagos, devoluciones y accesos antes de ir a tu próximo evento."
           />
           <div className="mt-8">
             <FaqAccordion items={FAQ_ITEMS} />

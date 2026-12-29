@@ -44,11 +44,8 @@ const FaqAccordion = ({ items }: { items: FaqItem[] }) => {
               hidden={!open}
               className="px-4 pb-5 sm:px-5"
             >
-              <p className="flex flex-col gap-2 text-sm leading-relaxed text-muted sm:flex-row sm:items-start">
-                <span className="inline-flex w-fit shrink-0 rounded border border-aqua-accent/30 bg-aqua-accent/10 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-aqua-accent">
-                  TODO
-                </span>
-                <span>{item.answer}</span>
+              <p className="text-sm leading-relaxed text-muted">
+                {item.answer}
               </p>
             </div>
           </div>
