@@ -87,3 +87,17 @@ export const deleteEvent = (eventId: string) =>
     method: 'DELETE',
     fallbackMessage: 'No pudimos eliminar el evento.',
   })
+
+export const uploadEventImage = (eventId: string, file: File) => {
+  const formData = new FormData()
+  formData.append('image', file)
+
+  return apiRequest<{ ok: boolean; message?: string; event: Event }>(
+    `/api/upload/${eventId}`,
+    {
+      method: 'PUT',
+      body: formData,
+      fallbackMessage: 'No pudimos subir la imagen del evento.',
+    },
+  )
+}

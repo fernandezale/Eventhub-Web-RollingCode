@@ -32,13 +32,18 @@ export const apiRequest = async <T = unknown>(
     ...requestOptions
   } = options
 
+  // Con FormData dejamos que el navegador arme el Content-Type con su boundary.
+  const isFormData = requestOptions.body instanceof FormData
+
   let res: Response
   try {
     res = await fetch(`${API_BASE}${path}`, {
       credentials: 'include',
       ...requestOptions,
       headers: {
-        ...(requestOptions.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(requestOptions.body && !isFormData
+          ? { 'Content-Type': 'application/json' }
+          : {}),
         ...requestOptions.headers,
       },
     })
