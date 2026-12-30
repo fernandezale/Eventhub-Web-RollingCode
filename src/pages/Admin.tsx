@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FC } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FC } from 'react'
 import { useForm } from 'react-hook-form'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -52,6 +52,10 @@ const initialFormData: EventFormValues = {
 
 const CATEGORIES = ['Musica & Recitales', 'Gastronomia & Ferias', 'Teatro & Stand Up', 'Otros']
 
+// El backend acepta estos formatos y un máximo de 5 MB por imagen.
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
 const toDateTimeLocal = (date: Date) => {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
   return local.toISOString().slice(0, 16)
@@ -88,19 +92,38 @@ const Admin: FC = () => {
   const [categoryFilter, setCategoryFilter] = useState('Todas')
   const [statusFilter, setStatusFilter] = useState('Todos')
   const [activeSection, setActiveSection] = useState(0)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imageError, setImageError] = useState('')
 
   const listRef = useRef<HTMLDivElement>(null)
+  const imageInputRef = useRef<HTMLInputElement>(null)
 
   const {
     register,
     handleSubmit,
     reset,
     getValues,
+    watch,
     formState: { errors },
   } = useForm<EventFormValues>({
     defaultValues: initialFormData,
     mode: 'onTouched',
   })
+
+  const imageUrl = watch('image')
+  const imageFilePreview = useMemo(
+    () => (imageFile ? URL.createObjectURL(imageFile) : ''),
+    [imageFile],
+  )
+
+  useEffect(
+    () => () => {
+      if (imageFilePreview) URL.revokeObjectURL(imageFilePreview)
+    },
+    [imageFilePreview],
+  )
+
+  const imagePreview = imageFilePreview || imageUrl?.trim() || ''
 
   useEffect(() => {
     if (!user?._id) return
@@ -123,10 +146,41 @@ const Admin: FC = () => {
     return () => controller.abort()
   }, [user?._id])
 
+  const clearImageSelection = () => {
+    setImageFile(null)
+    setImageError('')
+    if (imageInputRef.current) imageInputRef.current.value = ''
+  }
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    setImageError('')
+
+    if (!file) {
+      setImageFile(null)
+      return
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setImageError('Solo se permiten imágenes JPEG, PNG, GIF o WEBP.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setImageError('La imagen no puede superar los 5 MB.')
+      event.target.value = ''
+      return
+    }
+
+    setImageFile(file)
+  }
+
   const handleOpenCreate = () => {
     setEditingId(null)
     setFormError('')
     setActionError('')
+    clearImageSelection()
     reset(initialFormData)
     setIsModalOpen(true)
   }
@@ -135,6 +189,7 @@ const Admin: FC = () => {
     setIsModalOpen(false)
     setEditingId(null)
     setFormError('')
+    clearImageSelection()
     reset(initialFormData)
   }
 
@@ -142,6 +197,7 @@ const Admin: FC = () => {
     setEditingId(event._id)
     setFormError('')
     setActionError('')
+    clearImageSelection()
     reset({
       title: event.title,
       description: event.description ?? '',
@@ -666,6 +722,58 @@ const Admin: FC = () => {
                       },
                     })}
                   />
+                </div>
+              </Field>
+
+              <Field
+                label="Subir imagen"
+                htmlFor="event-image-file"
+                error={imageError}
+                hint={
+                  <span className="text-[10px] text-muted">
+                    JPEG, PNG, GIF o WEBP · máx. 5 MB
+                  </span>
+                }
+                className="sm:col-span-2"
+              >
+                <div className="space-y-3">
+                  <input
+                    ref={imageInputRef}
+                    id="event-image-file"
+                    type="file"
+                    accept={ALLOWED_IMAGE_TYPES.join(',')}
+                    aria-invalid={imageError ? true : undefined}
+                    onChange={handleImageChange}
+                    className={cn(
+                      fieldClass,
+                      'cursor-pointer text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-violet-deep file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-fg hover:border-fg/15',
+                    )}
+                  />
+                  {imagePreview ? (
+                    <div className="flex items-center gap-3 rounded-xl border border-line bg-ink/60 p-3">
+                      <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated">
+                        <img
+                          src={imagePreview}
+                          alt="Vista previa del evento"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 text-xs text-muted">
+                        <p className="truncate font-semibold text-fg">
+                          {imageFile ? imageFile.name : 'Imagen actual'}
+                        </p>
+                        {imageFile ? (
+                          <button
+                            type="button"
+                            onClick={clearImageSelection}
+                            className="mt-1 cursor-pointer font-semibold text-danger hover:underline"
+                          >
+                            Quitar archivo
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
               </Field>
 
