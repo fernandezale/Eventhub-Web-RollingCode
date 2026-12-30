@@ -19,6 +19,7 @@ import {
   deleteEvent,
   getEventsByOrganizer,
   updateEvent,
+  uploadEventImage,
   type EventPayload,
 } from '../services/events.service'
 import { Badge, Button, Field, IconButton, Modal, SectionHeading, TextInput, cn, fieldClass, spotlightCardStyle } from '../components/ui'
@@ -94,23 +95,22 @@ const Admin: FC = () => {
   const [activeSection, setActiveSection] = useState(0)
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imageError, setImageError] = useState('')
+  const [savedImageUrl, setSavedImageUrl] = useState('')
+  const [imageInputKey, setImageInputKey] = useState(0)
 
   const listRef = useRef<HTMLDivElement>(null)
-  const imageInputRef = useRef<HTMLInputElement>(null)
 
   const {
     register,
     handleSubmit,
     reset,
     getValues,
-    watch,
     formState: { errors },
   } = useForm<EventFormValues>({
     defaultValues: initialFormData,
     mode: 'onTouched',
   })
 
-  const imageUrl = watch('image')
   const imageFilePreview = useMemo(
     () => (imageFile ? URL.createObjectURL(imageFile) : ''),
     [imageFile],
@@ -123,7 +123,7 @@ const Admin: FC = () => {
     [imageFilePreview],
   )
 
-  const imagePreview = imageFilePreview || imageUrl?.trim() || ''
+  const imagePreview = imageFilePreview || savedImageUrl
 
   useEffect(() => {
     if (!user?._id) return
@@ -149,7 +149,7 @@ const Admin: FC = () => {
   const clearImageSelection = () => {
     setImageFile(null)
     setImageError('')
-    if (imageInputRef.current) imageInputRef.current.value = ''
+    setImageInputKey((key) => key + 1)
   }
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -181,6 +181,7 @@ const Admin: FC = () => {
     setFormError('')
     setActionError('')
     clearImageSelection()
+    setSavedImageUrl('')
     reset(initialFormData)
     setIsModalOpen(true)
   }
@@ -190,6 +191,7 @@ const Admin: FC = () => {
     setEditingId(null)
     setFormError('')
     clearImageSelection()
+    setSavedImageUrl('')
     reset(initialFormData)
   }
 
@@ -198,6 +200,7 @@ const Admin: FC = () => {
     setFormError('')
     setActionError('')
     clearImageSelection()
+    setSavedImageUrl(event.image ?? '')
     reset({
       title: event.title,
       description: event.description ?? '',
@@ -240,15 +243,37 @@ const Admin: FC = () => {
     setSubmitting(true)
     setFormError('')
     try {
+      const response = editingId
+        ? await updateEvent(editingId, payload)
+        : await createEvent(payload)
+
+      const savedEvent = response.event
+
       if (editingId) {
-        const response = await updateEvent(editingId, payload)
         setEvents((prev) =>
-          prev.map((item) => (item._id === editingId ? response.event : item)),
+          prev.map((item) => (item._id === editingId ? savedEvent : item)),
         )
       } else {
-        const response = await createEvent(payload)
-        setEvents((prev) => [response.event, ...prev])
+        setEvents((prev) => [savedEvent, ...prev])
+        // Si la subida falla, el reintento tiene que actualizar este evento y no crear otro.
+        setEditingId(savedEvent._id)
       }
+
+      if (imageFile) {
+        try {
+          const uploadResponse = await uploadEventImage(savedEvent._id, imageFile)
+          const uploadedEvent = uploadResponse.event
+          setEvents((prev) =>
+            prev.map((item) => (item._id === uploadedEvent._id ? uploadedEvent : item)),
+          )
+        } catch (uploadError) {
+          setFormError(
+            `El evento se guardó, pero no pudimos subir la imagen. ${getErrorMessage(uploadError, 'Intentá de nuevo.')}`,
+          )
+          return
+        }
+      }
+
       handleCloseModal()
     } catch (error) {
       setFormError(getErrorMessage(error, 'No pudimos guardar el evento.'))
@@ -738,7 +763,7 @@ const Admin: FC = () => {
               >
                 <div className="space-y-3">
                   <input
-                    ref={imageInputRef}
+                    key={imageInputKey}
                     id="event-image-file"
                     type="file"
                     accept={ALLOWED_IMAGE_TYPES.join(',')}
