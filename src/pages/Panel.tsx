@@ -1,4 +1,5 @@
 import { useEffect, useState, type FC } from 'react'
+import { useSearchParams } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   AlertCircleIcon,
@@ -19,11 +20,16 @@ import {
   type PurchaseStatus,
 } from '../services/purchases.service'
 import { formatEventDate, formatPrice } from '../utils/eventFormatters'
+import PaymentApprovedModal from '../components/PaymentApprovedModal'
 import ProfileModal from '../components/ProfileModal'
 import SpotlightCard from '../components/reactbits/SpotlightCard'
+import TicketQr from '../components/TicketQr'
 import { Badge, Button, IconButton, spotlightCardStyle } from '../components/ui'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
+
+const CONFIRM_POLL_INTERVAL = 2000
+const MAX_CONFIRM_ATTEMPTS = 10
 
 const ROLE_LABELS: Record<string, string> = {
   cliente: 'Cliente',
@@ -143,6 +149,24 @@ const PurchaseCard: FC<{
             </p>
           </div>
 
+          {purchase.status === 'completed' && event ? (
+            <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
+              <TicketQr
+                eventId={event._id}
+                size={112}
+                className="rounded-xl p-2"
+              />
+              <div>
+                <p className="text-xs font-semibold tracking-[0.12em] text-cyan-accent uppercase">
+                  Tu entrada
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">
+                  Mostrá este QR en el acceso del evento.
+                </p>
+              </div>
+            </div>
+          ) : null}
+
           {purchase.status === 'pending' ? (
             <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-muted">
@@ -169,46 +193,140 @@ const PurchaseCard: FC<{
 
 const PanelPage: FC = () => {
   const { user } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedPurchaseId = searchParams.get('compra')?.trim() || null
   const [purchases, setPurchases] = useState<Purchase[]>([])
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [error, setError] = useState('')
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
+  const [confirmationError, setConfirmationError] = useState('')
+  const [celebration, setCelebration] = useState<Purchase | null>(null)
   const [cancellingId, setCancellingId] = useState<string | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+
+  const confirming =
+    Boolean(requestedPurchaseId) && !celebration && !confirmationError
 
   const reload = () => {
     setStatus('loading')
     setError('')
     setActionError('')
     setNotice('')
+    setConfirmationError('')
     setReloadKey((value) => value + 1)
   }
 
   useEffect(() => {
     const controller = new AbortController()
+    let timer: number | undefined
+    let attempts = 0
+    let cancelled = false
+    let loaded = false
+
+    const clearPurchaseParam = () => {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('compra')
+          return next
+        },
+        { replace: true },
+      )
+    }
 
     const loadPurchases = async () => {
+      attempts += 1
+
       try {
         const data = await getMyPurchases(controller.signal)
+        if (cancelled) return
 
-        setPurchases(Array.isArray(data.purchases) ? data.purchases : [])
+        const list = Array.isArray(data.purchases) ? data.purchases : []
+        loaded = true
+        setPurchases(list)
         setStatus('ready')
+        setError('')
+
+        if (!requestedPurchaseId) return
+
+        setConfirmationError('')
+
+        const target = list.find(
+          (purchase) => purchase._id === requestedPurchaseId,
+        )
+
+        if (target?.status === 'completed') {
+          setCelebration(target)
+          clearPurchaseParam()
+          return
+        }
+
+        if (target?.status === 'cancelled') {
+          setConfirmationError(
+            'La compra fue cancelada. No se confirmó ningún pago.',
+          )
+          clearPurchaseParam()
+          return
+        }
+
+        if (attempts >= MAX_CONFIRM_ATTEMPTS) {
+          setConfirmationError(
+            'Todavía no recibimos la confirmación del pago. Si ya pagaste, actualizá en unos segundos.',
+          )
+          clearPurchaseParam()
+          return
+        }
+
+        timer = window.setTimeout(() => {
+          void loadPurchases()
+        }, CONFIRM_POLL_INTERVAL)
       } catch (loadError) {
-        if (loadError instanceof DOMException && loadError.name === 'AbortError') return
-        setError(
+        if (
+          cancelled ||
+          (loadError instanceof DOMException && loadError.name === 'AbortError')
+        ) {
+          return
+        }
+
+        const message =
           loadError instanceof Error
             ? loadError.message
-            : 'No pudimos obtener tus compras.',
-        )
-        setStatus('error')
+            : 'No pudimos obtener tus compras.'
+
+        if (!requestedPurchaseId) {
+          setError(message)
+          setStatus('error')
+          return
+        }
+
+        if (attempts >= MAX_CONFIRM_ATTEMPTS) {
+          setConfirmationError(
+            'No pudimos confirmar el pago. Intentá actualizar en unos segundos.',
+          )
+          if (!loaded) {
+            setError(message)
+            setStatus('error')
+          }
+          clearPurchaseParam()
+          return
+        }
+
+        timer = window.setTimeout(() => {
+          void loadPurchases()
+        }, CONFIRM_POLL_INTERVAL)
       }
     }
 
     void loadPurchases()
-    return () => controller.abort()
-  }, [reloadKey])
+
+    return () => {
+      cancelled = true
+      controller.abort()
+      if (timer !== undefined) window.clearTimeout(timer)
+    }
+  }, [reloadKey, requestedPurchaseId, setSearchParams])
 
   const handleCancelPurchase = async (purchaseId: string) => {
     if (
@@ -301,6 +419,56 @@ const PanelPage: FC = () => {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        {confirming ? (
+          <SpotlightCard
+            theme="dark"
+            spotlightColor="#56cfe1"
+            intensity={0.1}
+            borderGlow={0.5}
+            spotlightSize={320}
+            softness={0.8}
+            className="mb-6 rounded-2xl! p-0!"
+            style={spotlightCardStyle}
+          >
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-4 p-5"
+            >
+              <span
+                aria-hidden="true"
+                className="size-10 shrink-0 animate-spin rounded-full border-2 border-cyan-accent/20 border-t-cyan-accent"
+              />
+              <div>
+                <p className="font-semibold text-fg">Confirmando pago…</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">
+                  Estamos esperando la confirmación de Mercado Pago. Puede
+                  tardar unos segundos.
+                </p>
+              </div>
+            </div>
+          </SpotlightCard>
+        ) : null}
+
+        {confirmationError ? (
+          <div
+            role="alert"
+            className="mb-6 flex flex-col gap-3 rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p>{confirmationError}</p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={reload}
+              className="shrink-0"
+            >
+              <HugeiconsIcon icon={RefreshIcon} size={15} strokeWidth={1.8} />
+              Actualizar
+            </Button>
+          </div>
+        ) : null}
+
         {status === 'loading' ? (
           <div role="status" aria-live="polite">
             <span className="sr-only">Cargando tus compras…</span>
@@ -468,6 +636,12 @@ const PanelPage: FC = () => {
       </section>
 
       {profileOpen ? <ProfileModal onClose={() => setProfileOpen(false)} /> : null}
+      {celebration ? (
+        <PaymentApprovedModal
+          purchase={celebration}
+          onClose={() => setCelebration(null)}
+        />
+      ) : null}
     </div>
   )
 }
