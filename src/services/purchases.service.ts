@@ -26,8 +26,18 @@ export const getMyPurchases = (signal?: AbortSignal) =>
     fallbackMessage: 'No pudimos obtener tus compras.',
   })
 
+export type CreatePurchaseResponse = {
+  ok: boolean
+  message?: string
+  purchase: {
+    _id: string
+    status: PurchaseStatus
+  }
+  checkoutUrl: string | null
+}
+
 export const createPurchase = (payload: { eventId: string; quantity: number }) =>
-  apiRequest<{ ok: boolean; message?: string }>('/api/purchases', {
+  apiRequest<CreatePurchaseResponse>('/api/purchases', {
     method: 'POST',
     body: JSON.stringify(payload),
     fallbackMessage: 'No pudimos completar la compra.',
