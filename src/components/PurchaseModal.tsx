@@ -23,12 +23,14 @@ type PurchaseModalProps = {
 const PurchaseModal = ({ event, onClose, onPurchased }: PurchaseModalProps) => {
   const navigate = useNavigate()
   const [quantity, setQuantity] = useState(1)
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle')
+  const [status, setStatus] = useState<
+    'idle' | 'submitting' | 'redirecting' | 'success'
+  >('idle')
   const [error, setError] = useState('')
 
   const maxQuantity = Math.max(1, event.availableTickets)
   const total = event.price * quantity
-  const submitting = status === 'submitting'
+  const submitting = status === 'submitting' || status === 'redirecting'
 
   const changeQuantity = (delta: number) => {
     setQuantity((current) =>
@@ -45,7 +47,19 @@ const PurchaseModal = ({ event, onClose, onPurchased }: PurchaseModalProps) => {
     setError('')
     setStatus('submitting')
     try {
-      await createPurchase({ eventId: event._id, quantity })
+      const result = await createPurchase({ eventId: event._id, quantity })
+
+      if (result.checkoutUrl) {
+        onPurchased(event._id, quantity)
+        setStatus('redirecting')
+        window.location.assign(result.checkoutUrl)
+        return
+      }
+
+      if (result.purchase?.status !== 'completed') {
+        throw new Error('No pudimos iniciar el pago. Intentá nuevamente.')
+      }
+
       onPurchased(event._id, quantity)
       setStatus('success')
     } catch (submitError) {
@@ -62,10 +76,10 @@ const PurchaseModal = ({ event, onClose, onPurchased }: PurchaseModalProps) => {
     <Modal
       open
       onClose={onClose}
-      title={status === 'success' ? 'Compra registrada' : 'Comprar entradas'}
+      title={status === 'success' ? 'Compra confirmada' : 'Comprar entradas'}
       description={
         status === 'success'
-          ? 'Tu pedido quedó guardado y lo podés seguir desde el panel.'
+          ? 'Tus entradas ya están disponibles en el panel.'
           : event.title
       }
       className="w-[min(34rem,94vw)]"
@@ -76,11 +90,10 @@ const PurchaseModal = ({ event, onClose, onPurchased }: PurchaseModalProps) => {
             <HugeiconsIcon icon={CheckmarkCircle02Icon} size={30} strokeWidth={1.8} />
           </span>
           <h3 className="mt-5 font-display text-2xl font-bold tracking-[-0.03em] text-fg">
-            {quantity} {quantity === 1 ? 'entrada reservada' : 'entradas reservadas'}
+            {quantity} {quantity === 1 ? 'entrada confirmada' : 'entradas confirmadas'}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            El pago queda pendiente de confirmación. Podés revisar el detalle o
-            cancelar la compra desde tu panel.
+            La compra quedó confirmada y podés revisar el detalle desde tu panel.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Button type="button" onClick={() => navigate('/panel')}>
@@ -174,7 +187,9 @@ const PurchaseModal = ({ event, onClose, onPurchased }: PurchaseModalProps) => {
                   {formatPrice(total)}
                 </p>
               </div>
-              <Badge tone="gold">Pago pendiente</Badge>
+              <Badge tone="gold">
+                {event.price === 0 ? 'Gratis' : 'Pago online'}
+              </Badge>
             </div>
           </div>
 
@@ -197,7 +212,11 @@ const PurchaseModal = ({ event, onClose, onPurchased }: PurchaseModalProps) => {
               disabled={submitting || event.availableTickets <= 0}
             >
               <HugeiconsIcon icon={Ticket01Icon} size={16} strokeWidth={1.8} />
-              {submitting ? 'Procesando…' : 'Confirmar compra'}
+              {status === 'redirecting'
+                ? 'Redirigiendo…'
+                : submitting
+                  ? 'Procesando…'
+                  : 'Confirmar compra'}
             </Button>
           </div>
         </div>
