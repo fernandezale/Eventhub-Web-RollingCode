@@ -23,6 +23,14 @@ export const AppRouter = () => {
           }
         />
         <Route
+          path="panel"
+          element={
+            <ProtectedRoute allowedRoles={['cliente', 'organizador', 'superAdmin']}>
+              <Panel />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="admin"
           element={
             <ProtectedRoute allowedRoles={['organizador', 'superAdmin']}>
