@@ -5,6 +5,7 @@ import Navbar from './Navbar'
 import Login from './Login'
 import Register from './Register'
 import VerificationCode from './VerificationCode'
+import ConciergeChat from './ConciergeChat'
 import type { RegisterCredentials } from './Register'
 import type { VerificationCredentials } from './VerificationCode'
 import { useAuth } from '../context/auth'
@@ -127,6 +128,8 @@ const Layout = () => {
       </main>
 
       <Footer role={navbarRole} />
+
+      <ConciergeChat />
     </div>
   )
 }

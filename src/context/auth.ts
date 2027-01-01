@@ -23,7 +23,7 @@ export type AuthContextType = {
 
 const API_BASE = (
   import.meta.env.VITE_API_URL ??
-  'https://eventhub-event-rollingcode-backend.onrender.com'
+  'https://eventhub-rollingcode-backend.onrender.com'
 ).replace(/\/+$/, '')
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
